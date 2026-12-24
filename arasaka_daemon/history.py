@@ -1,5 +1,5 @@
 """
-Grimório: historico local (independente do git).
+Código: historico local (independente do git).
 
 A IDE guarda "fotos" de cada arquivo: ao salvar, ao executar, antes de
 recarregar do disco, antes de excluir, antes de refatoracoes e a cada poucos

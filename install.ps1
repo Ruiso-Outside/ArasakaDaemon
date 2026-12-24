@@ -1,5 +1,5 @@
 ﻿# ============================================================
-#   Grimório: instalador Windows
+#   Código: instalador Windows
 #   Uso:  clique duas vezes em install.bat
 #         (ou: powershell -ExecutionPolicy Bypass -File install.ps1 [-SemLsp] [-SemMenuContexto])
 # ============================================================
@@ -16,7 +16,7 @@ function Warn($t) { Write-Host "     !! $t" -ForegroundColor Yellow }
 $script:n = 1
 
 Write-Host ""
-Write-Host "   Grimório" -ForegroundColor Cyan
+Write-Host "   Código" -ForegroundColor Cyan
 Write-Host "   IDE para Linux e Windows" -ForegroundColor DarkGray
 
 if (-not (Test-Path (Join-Path $Dir 'arasaka_daemon\app.py'))) { throw "Arquivos do app nao encontrados em $Dir" }
@@ -90,8 +90,8 @@ if (-not ($up -split ';' | Where-Object { $_ -eq $Bin })) {
 
 # atalhos
 $ws = New-Object -ComObject WScript.Shell
-$menu = Join-Path ([Environment]::GetFolderPath('Programs')) 'Grimório.lnk'
-$desk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Grimório.lnk'
+$menu = Join-Path ([Environment]::GetFolderPath('Programs')) 'Código (Central).lnk'
+$desk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Código (Central).lnk'
 foreach ($d in @('Programs', 'Desktop')) {   # o atalho de antes do nome novo
     Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path ([Environment]::GetFolderPath($d)) 'Arasaka Daemon.lnk')
 }
@@ -102,7 +102,7 @@ foreach ($lnk in @($menu, $desk)) {
     $s.Arguments = "`"$launch`""
     $s.WorkingDirectory = $env:USERPROFILE
     if (Test-Path $ico) { $s.IconLocation = $ico }
-    $s.Description = 'Grimório - IDE'
+    $s.Description = 'Código - IDE'
     $s.Save()
     Move-Item -Force $tmp $lnk
 }
@@ -113,14 +113,14 @@ if (-not $SemMenuContexto) {
     foreach ($key in @('HKCU:\Software\Classes\Directory\shell\ArasakaDaemon',
                        'HKCU:\Software\Classes\Directory\Background\shell\ArasakaDaemon')) {
         New-Item -Force -Path "$key\command" | Out-Null
-        Set-ItemProperty -Path $key -Name '(default)' -Value 'Abrir no Grimório'
+        Set-ItemProperty -Path $key -Name '(default)' -Value 'Abrir no Código'
         if (Test-Path $ico) { Set-ItemProperty -Path $key -Name 'Icon' -Value $ico }
         Set-ItemProperty -Path "$key\command" -Name '(default)' -Value $cmdline
     }
-    Ok "menu de contexto 'Abrir no Grimório' nas pastas"
+    Ok "menu de contexto 'Abrir no Código' nas pastas"
 }
 
 Write-Host ""
 Write-Host " ■ Pronto" -ForegroundColor Cyan
-Write-Host "   Abra 'Grimório' no Menu Iniciar. Na aba LINGUAGENS instale as outras linguagens."
+Write-Host "   Abra 'Código' no Menu Iniciar. Na aba LINGUAGENS instale as outras linguagens."
 Write-Host ""

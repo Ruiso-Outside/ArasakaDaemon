@@ -1,5 +1,5 @@
 """
-Grimório: editor de codigo.
+Código: editor de codigo.
 
 QPlainTextEdit com numeros de linha, marcadores de erro, linha atual,
 pares de colchetes, indentacao automatica, fechamento de pares, comentar
@@ -31,7 +31,7 @@ from .kit import FONTS
 BP_W = 14            # coluna dos breakpoints
 GIT_W = 4            # barra de alteracoes do git
 BLAME_W = 190        # coluna do blame (quando ligada)
-GIT_COLORS = {"add": QColor("#7edca8"), "mod": QColor("#ffc46b"), "del": QColor("#ff8f7a")}
+GIT_COLORS = {"add": QColor("#45c48a"), "mod": QColor("#ffc46b"), "del": QColor("#ff7a7a")}
 
 PAIRS = {"(": ")", "[": "]", "{": "}", '"': '"', "'": "'", "`": "`"}
 CLOSERS = {")", "]", "}"}
@@ -171,10 +171,10 @@ class CodeEditor(QPlainTextEdit):
         self.completer.setMaxVisibleItems(12)
         self.completer.activated[str].connect(self.insert_completion)
         pop = self.completer.popup()
-        pop.setStyleSheet(f"QListView {{ background: #163a46; border: 1px solid #d9b8ff; color: #fbf1df;"
+        pop.setStyleSheet(f"QListView {{ background: #121223; border: 1px solid #2a2fff; color: #f1f1f6;"
                           f" font-family: '{FONTS['code']}'; font-size: {self.font().pointSize()}pt; }}"
                           "QListView::item { padding: 4px 8px; }"
-                          "QListView::item:selected { background: rgba(217,184,255,0.45); }")
+                          "QListView::item:selected { background: rgba(42,47,255,0.45); }")
         self._complete_timer = QTimer(self)
         self._complete_timer.setSingleShot(True)
         self._complete_timer.setInterval(180)
@@ -193,9 +193,9 @@ class CodeEditor(QPlainTextEdit):
         f.setPointSize(size)
         self.setFont(f)
         # o stylesheet global define fonte para '*': o do editor precisa repetir a fonte de codigo
-        self.setStyleSheet(f"QPlainTextEdit {{ background: #102f3a; color: #fbf1df; border: none;"
+        self.setStyleSheet(f"QPlainTextEdit {{ background: #0c0c1a; color: #f1f1f6; border: none;"
                            f" font-family: '{FONTS['code']}'; font-size: {size}pt;"
-                           f" selection-background-color: rgba(217,184,255,0.45); selection-color: #fbf1df; }}")
+                           f" selection-background-color: rgba(42,47,255,0.45); selection-color: #f1f1f6; }}")
         self.setTabStopDistance(QFontMetricsF(f).horizontalAdvance(" ") * 4)
         if hasattr(self, "gutter"):
             self._update_gutter_width()
@@ -281,8 +281,8 @@ class CodeEditor(QPlainTextEdit):
 
     def paint_gutter(self, e):
         p = QPainter(self.gutter)
-        p.fillRect(e.rect(), QColor("#0c2630"))
-        p.setPen(QColor("#1d4753"))
+        p.fillRect(e.rect(), QColor("#07070f"))
+        p.setPen(QColor("#19192d"))
         p.drawLine(self.gutter.width() - 1, e.rect().top(), self.gutter.width() - 1, e.rect().bottom())
         block = self.firstVisibleBlock()
         num = block.blockNumber()
@@ -311,7 +311,7 @@ class CodeEditor(QPlainTextEdit):
                     info = self.blame.get(num)
                     if info and info.get("hash") != last_hash:
                         p.setFont(small)
-                        p.setPen(QColor("#96b1b1"))
+                        p.setPen(QColor("#818298"))
                         when = time.strftime("%d/%m/%y", time.localtime(info.get("time", 0)))
                         txt = f"{when}  {info.get('author', '')[:16]}"
                         if info.get("hash", "").startswith("0000000"):
@@ -321,7 +321,7 @@ class CodeEditor(QPlainTextEdit):
                     last_hash = info.get("hash") if info else None
                 b = bps.get(num)
                 if b is not None:
-                    col = QColor("#ff8f7a") if b.get("enabled", True) else QColor("#8a6a66")
+                    col = QColor("#ff7a7a") if b.get("enabled", True) else QColor("#8a6a66")
                     p.setPen(Qt.NoPen)
                     p.setBrush(col)
                     r = 5.0
@@ -332,17 +332,17 @@ class CodeEditor(QPlainTextEdit):
                     else:
                         p.drawEllipse(QPointF(cx, cy), r, r)
                     if b.get("cond"):
-                        p.setBrush(QColor("#fbf1df"))
+                        p.setBrush(QColor("#f1f1f6"))
                         p.drawEllipse(QPointF(cx, cy), 1.8, 1.8)
                     p.setBrush(Qt.NoBrush)
                 if num == self.debug_line:
                     p.setPen(Qt.NoPen)
-                    p.setBrush(QColor("#f4e06a"))
+                    p.setBrush(QColor("#e6b455"))
                     p.drawPolygon(QPolygonF([QPointF(bx + 2, cy - 5), QPointF(bx + 9, cy - 5),
                                              QPointF(bx + 13, cy), QPointF(bx + 9, cy + 5), QPointF(bx + 2, cy + 5)]))
                     p.setBrush(Qt.NoBrush)
                 elif num in diag_lines and b is None:
-                    col = QColor("#ff8f7a") if diag_lines[num] == 1 else QColor("#ffc46b")
+                    col = QColor("#ff7a7a") if diag_lines[num] == 1 else QColor("#ffc46b")
                     p.fillRect(QRectF(bx + 4, cy - 3, 6, 6), col)
                 gc = self.git_changes.get(num)
                 if gc:
@@ -354,7 +354,7 @@ class CodeEditor(QPlainTextEdit):
                         p.setBrush(Qt.NoBrush)
                     else:
                         p.fillRect(QRectF(gw - GIT_W - 2, top, GIT_W, bottom - top), GIT_COLORS[gc])
-                p.setPen(QColor("#d9b8ff") if num == cur else QColor("#6d8b8d"))
+                p.setPen(QColor("#a3a6ff") if num == cur else QColor("#5f6076"))
                 p.drawText(bx + BP_W, top, gw - bx - BP_W - GIT_W - 8, fh, Qt.AlignRight | Qt.AlignVCenter,
                            str(num + 1))
             block = block.next()
@@ -372,7 +372,7 @@ class CodeEditor(QPlainTextEdit):
     def update_extra(self):
         sels = []
         cur = QTextEdit.ExtraSelection()
-        cur.format.setBackground(QColor("#163a46"))
+        cur.format.setBackground(QColor("#121223"))
         cur.format.setProperty(QTextFormat.FullWidthSelection, True)
         cur.cursor = self.textCursor()
         cur.cursor.clearSelection()
@@ -412,7 +412,7 @@ class CodeEditor(QPlainTextEdit):
             s = QTextEdit.ExtraSelection()
             s.format.setUnderlineStyle(QTextCharFormat.SpellCheckUnderline)
             sev = d.get("severity", 1)
-            s.format.setUnderlineColor(QColor("#ff8f7a") if sev == 1 else
+            s.format.setUnderlineColor(QColor("#ff7a7a") if sev == 1 else
                                        QColor("#ffc46b") if sev == 2 else QColor("#8fd8d3"))
             s.cursor = c
             sels.append(s)
@@ -442,8 +442,8 @@ class CodeEditor(QPlainTextEdit):
                         if depth == 0:
                             for q in (p, i):
                                 s = QTextEdit.ExtraSelection()
-                                s.format.setBackground(QColor(217, 184, 255, 70))
-                                s.format.setForeground(QColor("#fbf1df"))
+                                s.format.setBackground(QColor(42, 47, 255, 70))
+                                s.format.setForeground(QColor("#f1f1f6"))
                                 s.cursor = QTextCursor(doc)
                                 s.cursor.setPosition(q)
                                 s.cursor.movePosition(QTextCursor.Right, QTextCursor.KeepAnchor)
@@ -1045,10 +1045,10 @@ class CodeEditor(QPlainTextEdit):
             p.setPen(Qt.NoPen)
             p.setBrush(QColor(255, 255, 255, 16))
             p.drawRoundedRect(box, 3, 3)
-            p.setPen(QColor("#96b1b1") if h.get("kind") == 2 else QColor("#8fc7b8"))
+            p.setPen(QColor("#818298") if h.get("kind") == 2 else QColor("#8fc7b8"))
             p.drawText(box, Qt.AlignCenter, h["label"])
         if self.eol:
-            colors = {"debug": QColor("#f4e06a"), "usages": QColor("#7f9c9c"), "blame": QColor("#7f9c9c")}
+            colors = {"debug": QColor("#e6b455"), "usages": QColor("#7f9c9c"), "blame": QColor("#7f9c9c")}
             cur_line = self.textCursor().blockNumber()
             for ln in range(first, last + 1):
                 texts = []
@@ -1078,7 +1078,7 @@ class CodeEditor(QPlainTextEdit):
                 rb = self.cursorRect(self._cur(b.position()))
                 if ra.top() != rb.top():
                     continue
-                p.setPen(QColor("#d9b8ff") if i == self.tpl_index else QColor(217, 184, 255, 90))
+                p.setPen(QColor("#a3a6ff") if i == self.tpl_index else QColor(163, 166, 255, 90))
                 p.drawRect(QRectF(ra.left() - 1, ra.top(), max(4, rb.left() - ra.left() + 2), ra.height() - 1))
         p.end()
 

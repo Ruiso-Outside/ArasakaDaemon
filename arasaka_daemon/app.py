@@ -1,5 +1,5 @@
 """
-Grimório: IDE (janela principal).
+Código: IDE (janela principal).
 """
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ from .panels import (FindBar, IconProvider, OutputPanel, Picker, ProblemsPanel, 
                      mono_font, walk_files)
 
 APP_ID = "arasaka-daemon"
-APP_NAME = "Grimório"
+APP_NAME = "Código"
 VERSION = "2.0.0"
 ASSETS = Path(__file__).resolve().parent / "assets"
 
@@ -48,38 +48,38 @@ DEFAULTS = {"font_size": 13, "tab_size": 4, "auto_close": True, "autocomplete": 
             "templates": {}}
 
 EXTRA_QSS = """
-QMenuBar { background: #0a2029; border-bottom: 1px solid #1d4753; padding: 2px 6px; }
-QMenuBar::item { padding: 6px 12px; background: transparent; color: #c0d3ce; }
-QMenuBar::item:selected { color: #fbf1df; background: rgba(217,184,255,0.18); }
-QFrame#activity { background: #0a2029; border-right: 1px solid #1d4753; }
-QToolButton#act { background: transparent; border: none; border-radius: 12px; margin: 2px 5px; color: #96b1b1;
+QMenuBar { background: #0a0a15; border-bottom: 1px solid #19192d; padding: 2px 6px; }
+QMenuBar::item { padding: 6px 12px; background: transparent; color: #a9aabd; }
+QMenuBar::item:selected { color: #f1f1f6; background: rgba(42,47,255,0.18); }
+QFrame#activity { background: #0a0a15; border-right: 1px solid #19192d; }
+QToolButton#act { background: transparent; border: none; border-radius: 6px; margin: 2px 5px; color: #818298;
   font-size: 20px; padding: 10px 0; }
-QToolButton#act:hover { color: #fbf1df; background: #163a46; }
-QToolButton#act:checked { color: #fbf1df; background: rgba(217,184,255,0.18); }
-QFrame#side { background: #0c2630; border-right: 1px solid #163a46; }
-QTreeView, QTreeWidget { background: #0c2630; border: none; outline: none; }
+QToolButton#act:hover { color: #f1f1f6; background: #121223; }
+QToolButton#act:checked { color: #f1f1f6; background: rgba(42,47,255,0.18); }
+QFrame#side { background: #07070f; border-right: 1px solid #121223; }
+QTreeView, QTreeWidget { background: #07070f; border: none; outline: none; }
 QTreeView::item, QTreeWidget::item { padding: 3px 2px; border: none; }
-QTreeView::item:hover, QTreeWidget::item:hover { background: rgba(217,184,255,0.10); }
-QTreeView::item:selected, QTreeWidget::item:selected { background: rgba(217,184,255,0.28); color: #fbf1df; }
-QTabWidget::pane { border: none; background: #102f3a; }
-QTabBar { background: #0c2630; qproperty-drawBase: 0; }
-QTabBar::tab { background: #0c2630; color: #c0d3ce; padding: 8px 14px; border: none;
-  border-right: 1px solid #163a46; border-top: 2px solid transparent; }
-QTabBar::tab:selected { background: #102f3a; color: #fbf1df; border-top: 2px solid #d9b8ff; }
-QTabBar::tab:hover { color: #fbf1df; }
+QTreeView::item:hover, QTreeWidget::item:hover { background: rgba(163,166,255,0.08); }
+QTreeView::item:selected, QTreeWidget::item:selected { background: rgba(42,47,255,0.28); color: #f1f1f6; }
+QTabWidget::pane { border: none; background: #0c0c1a; }
+QTabBar { background: #07070f; qproperty-drawBase: 0; }
+QTabBar::tab { background: #07070f; color: #a9aabd; padding: 8px 14px; border: none;
+  border-right: 1px solid #121223; border-top: 2px solid transparent; }
+QTabBar::tab:selected { background: #0c0c1a; color: #f1f1f6; border-top: 2px solid #2a2fff; }
+QTabBar::tab:hover { color: #f1f1f6; }
 QTabWidget#bottom QTabBar::tab { padding: 6px 14px; font-weight: 700; }
-QStatusBar { background: #0c2630; color: #fbf1df; }
-QStatusBar QLabel { color: #fbf1df; padding: 0 10px; font-weight: 700; }
+QStatusBar { background: #07070f; color: #f1f1f6; }
+QStatusBar QLabel { color: #f1f1f6; padding: 0 10px; font-weight: 700; }
 QStatusBar::item { border: none; }
 QPushButton::menu-indicator { image: none; width: 0; }
-QHeaderView { background: #0c2630; border: none; }
-QHeaderView::section { background: #163a46; color: #c0d3ce; border: none; border-right: 1px solid #163a46;
-  border-bottom: 1px solid #1d4753; padding: 4px 8px; font-weight: 700; }
-QTableWidget, QTableView { background: #0c2630; gridline-color: #163a46; border: 1px solid #163a46; }
-QTableCornerButton::section { background: #163a46; border: none; }
-QListWidget { background: #0c2630; border: none; outline: none; }
+QHeaderView { background: #07070f; border: none; }
+QHeaderView::section { background: #121223; color: #a9aabd; border: none; border-right: 1px solid #121223;
+  border-bottom: 1px solid #19192d; padding: 4px 8px; font-weight: 700; }
+QTableWidget, QTableView { background: #07070f; gridline-color: #121223; border: 1px solid #121223; }
+QTableCornerButton::section { background: #121223; border: none; }
+QListWidget { background: #07070f; border: none; outline: none; }
 QListWidget::item { padding: 4px 6px; }
-QListWidget::item:selected { background: rgba(217,184,255,0.28); color: #fbf1df; }
+QListWidget::item:selected { background: rgba(42,47,255,0.28); color: #f1f1f6; }
 """
 
 
@@ -145,7 +145,7 @@ class WelcomePage(QScrollArea):
         lay.addLayout(row)
         cols = QHBoxLayout()
         cols.setSpacing(16)
-        rec = Panel(radius=14)
+        rec = Panel(radius=8)
         rl = QVBoxLayout(rec)
         rl.setContentsMargins(20, 16, 20, 16)
         rl.addWidget(label("Projetos recentes", "section"))
@@ -153,7 +153,7 @@ class WelcomePage(QScrollArea):
         rl.addLayout(self.recent_box)
         rl.addStretch()
         cols.addWidget(rec, 1)
-        keys = Panel(radius=14)
+        keys = Panel(radius=8)
         kl = QGridLayout(keys)
         kl.setContentsMargins(20, 16, 20, 16)
         kl.addWidget(label("Atalhos", "section"), 0, 0, 1, 2)
@@ -278,7 +278,7 @@ class SettingsPage(QScrollArea):
         lay.setContentsMargins(40, 26, 40, 26)
         lay.setSpacing(12)
         lay.addWidget(Header("Configurações", "Editor, execução e servidores de linguagem", f"versão {VERSION}"))
-        box = Panel(radius=14)
+        box = Panel(radius=8)
         form = QFormLayout(box)
         form.setContentsMargins(22, 18, 22, 18)
         form.setSpacing(12)
@@ -309,7 +309,7 @@ class SettingsPage(QScrollArea):
         lay.addWidget(box)
         lay.addWidget(label("Comandos de execução (F5)", "section"))
         lay.addWidget(label("Variáveis: {file} {dir} {stem} {root}. Deixe vazio para usar o padrão.", "dim"))
-        rb = Panel(radius=14)
+        rb = Panel(radius=8)
         rf = QFormLayout(rb)
         rf.setContentsMargins(22, 18, 22, 18)
         rf.setSpacing(8)
@@ -531,8 +531,8 @@ class MainWindow(IntelMixin, QMainWindow):
         self.st_enc = QLabel("")
         self.st_lang = QPushButton("")
         self.st_lang.setFlat(True)
-        self.st_lang.setStyleSheet("QPushButton { color: #fbf1df; border: none; padding: 0 10px; font-weight: 700;"
-                                   " background: transparent; } QPushButton:hover { background: #1d4753; }")
+        self.st_lang.setStyleSheet("QPushButton { color: #f1f1f6; border: none; padding: 0 10px; font-weight: 700;"
+                                   " background: transparent; } QPushButton:hover { background: #19192d; }")
         self.st_lang.clicked.connect(self.pick_language)
         self.st_lsp = QLabel("")
         sb.addWidget(self.st_branch)
@@ -543,7 +543,7 @@ class MainWindow(IntelMixin, QMainWindow):
         self.watcher = QFileSystemWatcher(self)
         self.watcher.fileChanged.connect(self.file_changed_on_disk)
         self.lsp.diagnostics.connect(self.on_diagnostics)
-        self.lsp.log.connect(lambda t: self.lsplog.append_color(t + "\n", "#c0d3ce"))
+        self.lsp.log.connect(lambda t: self.lsplog.append_color(t + "\n", "#a9aabd"))
         self.lsp.status.connect(self.on_lsp_status)
 
         self.setup_intel()
@@ -1226,7 +1226,7 @@ def main(argv: list[str] | None = None):
     app.setWindowIcon(QIcon(str(ASSETS / "arasaka-daemon.svg")))
     paths = [a for a in argv[1:] if not a.startswith("--")]
     win = MainWindow(paths)
-    # lanterna, água e abertura; sem a abertura nas prévias
+    # rodapé, movimento e abertura; sem a abertura nas prévias
     fx.install(win, name=APP_NAME, icon=ASSETS / "arasaka-daemon.svg", boot=not any(a.startswith("--screenshot=") for a in argv))
     win.show()
     app.applicationStateChanged.connect(

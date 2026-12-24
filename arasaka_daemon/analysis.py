@@ -1,5 +1,5 @@
 """
-Grimório: analise semantica propria.
+Código: analise semantica propria.
 
 Funciona sem servidor de linguagem e complementa o LSP:
   - Python: AST em tempo real (modulo ast) para inlay hints (tipos inferidos e

@@ -1,5 +1,5 @@
 """
-Grimório: recursos de IDE avancada (mixin da janela principal).
+Código: recursos de IDE avancada (mixin da janela principal).
 
   1. Inteligencia semantica: analise propria (AST) + LSP, inlay hints,
      contadores de uso, estrutura do arquivo.
@@ -491,9 +491,9 @@ class IntelMixin:
         for ln in text.splitlines(True):
             f = QTextCharFormat()
             if diff:
-                f.setForeground(QColor("#7edca8") if ln.startswith("+") and not ln.startswith("+++") else
-                                QColor("#ff8f7a") if ln.startswith("-") and not ln.startswith("---") else
-                                QColor("#86d0f2") if ln.startswith("@@") else QColor("#c0d3ce"))
+                f.setForeground(QColor("#45c48a") if ln.startswith("+") and not ln.startswith("+++") else
+                                QColor("#ff7a7a") if ln.startswith("-") and not ln.startswith("---") else
+                                QColor("#a3a6ff") if ln.startswith("@@") else QColor("#a9aabd"))
             c.insertText(ln, f)
         v.moveCursor(QTextCursor.Start)
         lay.addWidget(v)
@@ -1886,7 +1886,7 @@ class IntelMixin:
         runner = debugger.runner_path(data_dir())
         argv = [debugger.interpreter(self.root), "-u", str(runner), str(ed.path)]
         self.debug_panel.console.clear()
-        self.debug_panel.log(f"■ depurando {ed.path.name}  ·  {argv[0]}\n", "#d9b8ff")
+        self.debug_panel.log(f"■ depurando {ed.path.name}  ·  {argv[0]}\n", "#a3a6ff")
         self.debug_panel.set_running(True)
         self.output.run(argv, ed.path.parent, f"Depurar: {ed.path.name}",
                         debugger.debug_env(sess.port, root))
@@ -1969,7 +1969,7 @@ class IntelMixin:
 
     def on_debug_exit(self, code: int):
         self.clear_debug_marks()
-        self.debug_panel.log(f"■ sessão encerrada · código {code}\n", "#fbf1df" if code == 0 else "#ff8f7a")
+        self.debug_panel.log(f"■ sessão encerrada · código {code}\n", "#f1f1f6" if code == 0 else "#ff7a7a")
         self.debug_panel.set_running(False, active=False)
         if self.debug:
             self.debug.deleteLater()
@@ -1983,7 +1983,7 @@ class IntelMixin:
         t, ok = QInputDialog.getText(self, "Avaliar expressão", "Expressão (no contexto pausado):", text=sel)
         if ok and t.strip():
             self.show_bottom(self.bottom.indexOf(self.debug_panel))
-            self.debug_panel.log(f">>> {t}\n", "#fbf1df")
+            self.debug_panel.log(f">>> {t}\n", "#f1f1f6")
             self.debug.send({"cmd": "eval", "expr": t})
 
     # ============================================================ profiler
@@ -2042,12 +2042,12 @@ class IntelMixin:
             return self.toast("Nenhuma requisição aqui (formato: GET https://... / cabeçalhos / linha vazia / corpo)")
         self.show_bottom(1)
         self.output.clear()
-        self.output.append_color(f"HTTP: {req['method']} {req['url']}\n", "#d9b8ff")
+        self.output.append_color(f"HTTP: {req['method']} {req['url']}\n", "#a3a6ff")
         for k, v in req["headers"].items():
-            self.output.append_color(f"{k}: {v}\n", "#96b1b1")
+            self.output.append_color(f"{k}: {v}\n", "#818298")
         if req.get("body"):
-            self.output.append_color(req["body"][:2000] + "\n", "#96b1b1")
-        self.output.append_color("\n... enviando\n", "#c0d3ce")
+            self.output.append_color(req["body"][:2000] + "\n", "#818298")
+        self.output.append_color("\n... enviando\n", "#a9aabd")
         w = tools.HttpWorker(req, ed.path.parent if ed.path else Path.cwd())
         w.done.connect(self._http_done)
         self._http_worker = w
@@ -2056,12 +2056,12 @@ class IntelMixin:
     def _http_done(self, r: dict):
         o = self.output
         if r.get("error"):
-            o.append_color(f"!! {r['error']}\n", "#ff8f7a")
+            o.append_color(f"!! {r['error']}\n", "#ff7a7a")
             return
         st = r["status"]
-        col = "#7edca8" if st < 300 else "#ffc46b" if st < 400 else "#ff8f7a"
+        col = "#45c48a" if st < 300 else "#ffc46b" if st < 400 else "#ff7a7a"
         o.append_color(f"\nHTTP {st} {r['reason']}   ·   {r['time'] * 1000:.0f} ms   ·   {r['size']} bytes\n", col)
         for k, v in r["headers"].items():
-            o.append_color(f"{k}: ", "#86d0f2")
-            o.append_color(f"{v}\n", "#c0d3ce")
-        o.append_color("\n" + r["body"][:200000] + "\n", "#fbf1df")
+            o.append_color(f"{k}: ", "#a3a6ff")
+            o.append_color(f"{v}\n", "#a9aabd")
+        o.append_color("\n" + r["body"][:200000] + "\n", "#f1f1f6")

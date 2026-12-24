@@ -1,5 +1,5 @@
 """
-Grimório: registro de linguagens.
+Código: registro de linguagens.
 
 Cada linguagem define: extensoes, regras de realce, comentarios, como
 executar o arquivo atual, quais servidores LSP usar e como instala-los.
@@ -280,7 +280,7 @@ LANGS: list[Language] = [
     Language("makefile", "Makefile", (".mk", ".mak"), "#427819", "MK",
              "ifeq ifneq ifdef ifndef else endif include define endef export", "", "", "", "#", (), "\"'",
              variables="$", run='make -C "{dir}"', runtime=["make"], filenames=("Makefile", "makefile", "GNUmakefile")),
-    Language("dockerfile", "Dockerfile", (".dockerfile",), "#384d54", "DKR",
+    Language("dockerfile", "Dockerfile", (".dockerfile",), "#24243b", "DKR",
              "FROM RUN CMD LABEL EXPOSE ENV ADD COPY ENTRYPOINT VOLUME USER WORKDIR ARG ONBUILD STOPSIGNAL "
              "HEALTHCHECK SHELL AS", "", "", "", "#", (), "\"'", variables="$", case_insensitive=True,
              filenames=("Dockerfile", "Containerfile")),

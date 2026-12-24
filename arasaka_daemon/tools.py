@@ -1,5 +1,5 @@
 """
-Grimório: ferramentas de ecossistema.
+Código: ferramentas de ecossistema.
 
   - git: conteudo do HEAD, marcadores de linha alterada, blame por linha,
     blocos de conflito de merge (<<<<<<< ======= >>>>>>>).

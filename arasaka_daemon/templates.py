@@ -1,5 +1,5 @@
 """
-Grimório: live templates (snippets dinamicos).
+Código: live templates (snippets dinamicos).
 
 Digite a abreviacao e aperte Tab. Campos: ${1:padrao}, $1, $0 (posicao final).
 Campos com o mesmo numero sao espelhados. Variaveis de contexto:

@@ -1,5 +1,5 @@
 """
-Grimório: realce de sintaxe.
+Código: realce de sintaxe.
 
 Um unico realcador generico, configurado pelo registro de linguagens.
 Regras simples (palavras-chave, tipos, numeros, funcoes) por regex e um
@@ -16,7 +16,7 @@ from .languages import Language
 
 THEME = {
     "text": "#eee6d6",
-    "keyword": "#d9b8ff",
+    "keyword": "#a3a6ff",
     "type": "#f3b27a",
     "builtin": "#8fd8d3",
     "constant": "#ff9fb2",
@@ -24,16 +24,16 @@ THEME = {
     "string": "#a9dfae",
     "escape": "#ffe0a3",
     "comment": "#7f9c9c",
-    "function": "#fff6e2",
+    "function": "#ffffff",
     "decorator": "#f0a6d6",
     "preproc": "#f0a6d6",
     "variable": "#ffd98f",
     "operator": "#9ec6cc",
-    "tag": "#d9b8ff",
+    "tag": "#a3a6ff",
     "attr": "#ffc46b",
-    "heading": "#d9b8ff",
-    "bold": "#fff6e2",
-    "link": "#86d0f2",
+    "heading": "#a3a6ff",
+    "bold": "#ffffff",
+    "link": "#a3a6ff",
     "code": "#a9dfae",
     "key": "#f3b27a",
 }

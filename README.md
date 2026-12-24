@@ -1,4 +1,4 @@
-# Grimório
+# Código
 
 IDE de programação para **Linux e Windows**, com foco em suporte às linguagens
 populares.
@@ -97,7 +97,7 @@ O instalador:
 - instala o Python 3.12 pelo winget, se ainda não houver Python;
 - cria os atalhos no Menu Iniciar e na Área de Trabalho;
 - adiciona o comando `arasaka-daemon` ao PATH;
-- adiciona **"Abrir no Grimório"** no menu de botão direito das pastas.
+- adiciona **"Abrir no Código"** no menu de botão direito das pastas.
 
 ### Nos dois sistemas
 

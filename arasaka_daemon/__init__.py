@@ -1,1 +1,1 @@
-"""Grimório: IDE com tema Arasaka para Linux e Windows."""
+"""Código: IDE com tema Arasaka para Linux e Windows."""

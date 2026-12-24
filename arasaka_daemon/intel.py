@@ -1,5 +1,5 @@
 """
-Grimório: paineis de inteligencia e ferramentas:
+Código: paineis de inteligencia e ferramentas:
 estrutura (arvore de simbolos), referencias e hierarquias, Search Everywhere,
 historico local, profiler, depurador, alterar assinatura e exclusao segura.
 """
@@ -21,8 +21,8 @@ from .kit import button, label
 from .lsp import SYMBOL_GLYPH, SYMBOL_KIND
 from .panels import lang_icon, mono_font
 
-KIND_COLOR = {5: "#f3b27a", 6: "#86d0f2", 12: "#86d0f2", 9: "#86d0f2", 11: "#d9b8ff", 10: "#ffd98f",
-              13: "#fbf1df", 14: "#ff8f7a", 8: "#a9dfae", 7: "#a9dfae", 23: "#f3b27a", 2: "#d9b8ff"}
+KIND_COLOR = {5: "#f3b27a", 6: "#a3a6ff", 12: "#a3a6ff", 9: "#a3a6ff", 11: "#a3a6ff", 10: "#ffd98f",
+              13: "#f1f1f6", 14: "#ff7a7a", 8: "#a9dfae", 7: "#a9dfae", 23: "#f3b27a", 2: "#a3a6ff"}
 
 
 def _sym_text(s: dict) -> str:
@@ -77,7 +77,7 @@ class StructurePanel(QWidget):
                 if not match and not any(q in c["name"].lower() for c in self._walk(kids)):
                     continue
                 it = QTreeWidgetItem([_sym_text(s) + (f"   {s['detail'][:40]}" if s.get("detail") else "")])
-                it.setForeground(0, QColor(KIND_COLOR.get(s.get("kind"), "#c0d3ce")))
+                it.setForeground(0, QColor(KIND_COLOR.get(s.get("kind"), "#a9aabd")))
                 it.setToolTip(0, f"{SYMBOL_KIND.get(s.get('kind'), 'simbolo')}  ·  linha {s['line'] + 1}")
                 it.setData(0, Qt.UserRole, (self.path, s["line"], s.get("col", 0)))
                 if parent is None:
@@ -214,9 +214,9 @@ class SearchEverywhere(QDialog):
 
     def __init__(self, parent, providers: dict, async_symbols=None):
         super().__init__(parent, Qt.Popup | Qt.FramelessWindowHint)
-        self.setStyleSheet("QDialog { background: #163a46; border: 1px solid #d9b8ff; }"
-                           "QPushButton#cat { padding: 5px 12px; border: none; color: #c0d3ce; background: transparent;}"
-                           "QPushButton#cat:checked { color: #fbf1df; border-bottom: 2px solid #d9b8ff; }")
+        self.setStyleSheet("QDialog { background: #121223; border: 1px solid #2a2fff; }"
+                           "QPushButton#cat { padding: 5px 12px; border: none; color: #a9aabd; background: transparent;}"
+                           "QPushButton#cat:checked { color: #f1f1f6; border-bottom: 2px solid #2a2fff; }")
         self.resize(760, 520)
         lay = QVBoxLayout(self)
         lay.setContentsMargins(8, 8, 8, 8)
@@ -383,7 +383,7 @@ class HistoryDialog(QDialog):
             top.setToolTip(0, str(f))
             top.setIcon(0, lang_icon(languages.detect(str(f))))
             if not exists:
-                top.setForeground(0, QColor("#ff8f7a"))
+                top.setForeground(0, QColor("#ff7a7a"))
             self.tree.addTopLevelItem(top)
             for snap in history.list(Path(f)):
                 it = QTreeWidgetItem([f"{time.strftime('%d/%m %H:%M:%S', time.localtime(snap['time']))}  "
@@ -419,9 +419,9 @@ class HistoryDialog(QDialog):
         c = self.diff.textCursor()
         for ln in text.splitlines(True):
             f = QTextCharFormat()
-            f.setForeground(QColor("#7edca8") if ln.startswith("+") and not ln.startswith("+++") else
-                            QColor("#ff8f7a") if ln.startswith("-") and not ln.startswith("---") else
-                            QColor("#86d0f2") if ln.startswith("@@") else QColor("#c0d3ce"))
+            f.setForeground(QColor("#45c48a") if ln.startswith("+") and not ln.startswith("+++") else
+                            QColor("#ff7a7a") if ln.startswith("-") and not ln.startswith("---") else
+                            QColor("#a3a6ff") if ln.startswith("@@") else QColor("#a9aabd"))
             c.insertText(ln, f)
         self.diff.moveCursor(QTextCursor.Start)
 
@@ -480,10 +480,10 @@ class ProfilerPanel(QWidget):
             it = _NumItem([r["func"], loc, str(r["calls"]), f"{r['tottime']:.4f}", f"{r['cumtime']:.4f}",
                            f"{100 * r['cumtime'] / total:.1f}"])
             if self._is_user(r["file"], root):
-                it.setForeground(0, QColor("#fbf1df"))
+                it.setForeground(0, QColor("#f1f1f6"))
             else:
                 for c in range(6):
-                    it.setForeground(c, QColor("#96b1b1"))
+                    it.setForeground(c, QColor("#818298"))
             it.setData(0, Qt.UserRole, (r["file"], max(0, r["line"] - 1), 0))
             self.table.addTopLevelItem(it)
         for c in range(6):
@@ -636,7 +636,7 @@ class DebugPanel(QWidget):
         self._loading_frame = False
         if ev.get("exception"):
             self.state.setText("Exceção: " + ev["exception"][:80])
-            self.log(f"!! {ev['exception']}\n", "#ff8f7a")
+            self.log(f"!! {ev['exception']}\n", "#ff7a7a")
         self.vars.clear()
         for v in ev.get("vars", []):
             self.vars.addTopLevelItem(self._var_item(v, v["name"]))
@@ -646,12 +646,12 @@ class DebugPanel(QWidget):
         for w in ev.get("watches", []):
             it = QTreeWidgetItem([w["expr"], w["value"]])
             if not w.get("ok", True):
-                it.setForeground(1, QColor("#ff8f7a"))
+                it.setForeground(1, QColor("#ff7a7a"))
             self.watch.addTopLevelItem(it)
 
     def _var_item(self, v: dict, path: str | None) -> QTreeWidgetItem:
         it = QTreeWidgetItem([v["name"], v["value"], v.get("type", "")])
-        it.setForeground(0, QColor("#86d0f2"))
+        it.setForeground(0, QColor("#a3a6ff"))
         it.setData(0, Qt.UserRole, path)
         if v.get("expandable") and path:
             it.setChildIndicatorPolicy(QTreeWidgetItem.ShowIndicator)
@@ -699,15 +699,15 @@ class DebugPanel(QWidget):
     def _eval(self):
         t = self.eval_in.text().strip()
         if t:
-            self.log(f">>> {t}\n", "#fbf1df")
+            self.log(f">>> {t}\n", "#f1f1f6")
             self.command.emit({"cmd": "eval", "expr": t})
             self.eval_in.clear()
 
     def show_eval(self, ev: dict):
         self.log(f"{ev.get('value', '')}" + (f"   ({ev['type']})" if ev.get("type") else "") + "\n",
-                 "#a9dfae" if ev.get("ok") else "#ff8f7a")
+                 "#a9dfae" if ev.get("ok") else "#ff7a7a")
 
-    def log(self, text: str, color="#c0d3ce"):
+    def log(self, text: str, color="#a9aabd"):
         c = self.console.textCursor()
         c.movePosition(QTextCursor.End)
         f = QTextCharFormat()
@@ -771,7 +771,7 @@ class ChangeSignatureDialog(QDialog):
         if orig is not None:
             b.setFlags(b.flags() & ~Qt.ItemIsEditable)
             b.setText("(existente)")
-            b.setForeground(QColor("#96b1b1"))
+            b.setForeground(QColor("#818298"))
         self.table.setItem(r, 0, a)
         self.table.setItem(r, 1, b)
         self.table.blockSignals(False)
