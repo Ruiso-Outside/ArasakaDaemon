@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ============================================================
-#   ARASAKA DAEMON // instalador Linux (Zorin / Ubuntu / Debian)
+#   Grimório: instalador Linux (Zorin / Ubuntu / Debian)
 #
 #   Uso:  ./install.sh [opcoes]        (NAO rode com sudo)
 #     --sem-lsp    nao instala o servidor de Python (pylsp)
@@ -23,7 +23,7 @@ for a in "$@"; do
     *) echo "Opcao desconhecida: $a"; exit 1 ;;
   esac
 done
-R=$'\e[38;2;227;18;31m'; RH=$'\e[38;2;255;59;71m'; W=$'\e[38;2;236;236;240m'; G=$'\e[38;2;120;120;130m'
+R=$'\e[38;2;217;184;255m'; RH=$'\e[38;2;255;143;122m'; W=$'\e[38;2;251;241;223m'; G=$'\e[38;2;150;177;177m'
 B=$'\e[1m'; N=$'\e[0m'
 STEP=0
 step() { STEP=$((STEP + 1)); printf '\n%s%s[%02d]%s %s%s%s\n' "$R" "$B" "$STEP" "$N" "$W$B" "$*" "$N"; }
@@ -32,7 +32,7 @@ info() { printf '     %s›%s %s\n' "$R" "$N" "$*"; }
 warn() { printf '     %s!! %s%s\n' "$RH" "$*" "$N"; }
 die()  { printf '\n%s!! %s%s\n' "$RH" "$*" "$N"; exit 1; }
 
-printf '\n%s%s   A R A S A K A   D A E M O N%s\n   %sIDE para Linux e Windows%s\n' "$R" "$B" "$N" "$G" "$N"
+printf '\n%s%s   Grimório%s\n   %sIDE para Linux e Windows%s\n' "$R" "$B" "$N" "$G" "$N"
 [ "$EUID" -eq 0 ] && die "Rode como seu usuario normal (sem sudo): ./install.sh"
 [ -f "$DIR/arasaka_daemon/app.py" ] || die "Arquivos do app nao encontrados em $DIR"
 command -v python3 >/dev/null || die "python3 nao encontrado"
@@ -87,7 +87,7 @@ cp -r "$DIR/arasaka_daemon" "$DATA/app/"
 find "$DATA/app" -name '__pycache__' -prune -exec rm -rf {} +
 cat > "$BIN/$APP_ID" <<EOF
 #!/bin/sh
-# ARASAKA DAEMON launcher
+# Grimório launcher
 export PYTHONPATH="$DATA/app\${PYTHONPATH:+:\$PYTHONPATH}"
 case ":\$PATH:" in *":$BIN:"*) ;; *) export PATH="$BIN:\$PATH" ;; esac
 exec "$DATA/venv/bin/python" -m arasaka_daemon "\$@"
@@ -108,7 +108,7 @@ done
 cat > "$APPS/$APP_ID.desktop" <<EOF
 [Desktop Entry]
 Type=Application
-Name=Arasaka Daemon
+Name=Grimório
 GenericName=IDE de Programacao
 Comment=Editor de codigo com LSP, terminal e execucao para varias linguagens
 Exec="$BIN/$APP_ID" %F
@@ -125,8 +125,8 @@ Name=Nova janela
 Exec="$BIN/$APP_ID"
 EOF
 update-desktop-database -q "$APPS" 2>/dev/null
-ok "atalho no menu: Arasaka Daemon"
+ok "atalho no menu: Grimório"
 
-printf '\n%s%s ■ INSTALACAO CONCLUIDA%s\n' "$R" "$B" "$N"
-printf '   %sAbra "Arasaka Daemon" no menu (ou rode: arasaka-daemon PASTA).%s\n' "$W" "$N"
+printf '\n%s%s ■ Pronto%s\n' "$R" "$B" "$N"
+printf '   %sAbra "Grimório" no menu (ou rode: arasaka-daemon PASTA).%s\n' "$W" "$N"
 printf '   %sNa aba LINGUAGENS instale runtimes e servidores das outras linguagens.%s\n\n' "$G" "$N"

@@ -1,5 +1,5 @@
 """
-ARASAKA DAEMON // analise semantica propria.
+Grimório: analise semantica propria.
 
 Funciona sem servidor de linguagem e complementa o LSP:
   - Python: AST em tempo real (modulo ast) para inlay hints (tipos inferidos e
@@ -143,7 +143,7 @@ class _PyAnalyzer(ast.NodeVisitor):
         for i, st in enumerate(body):
             if isinstance(st, _TERMINAL) and i + 1 < len(body):
                 nxt = body[i + 1]
-                self.diags.append(_node_diag(nxt, "Codigo inalcancavel: vem depois de "
+                self.diags.append(_node_diag(nxt, "Código inalcançável: vem depois de "
                                              f"'{type(st).__name__.lower()}'", 2, "unreachable"))
                 break
 
@@ -158,18 +158,18 @@ class _PyAnalyzer(ast.NodeVisitor):
         v = _const_value(n.test)
         if v is not _NOPE and not (isinstance(n.test, ast.Constant) and n.test.value in (True, 1)
                                    and not n.orelse):
-            self.diags.append(_node_diag(n.test, f"Condicao sempre {'verdadeira' if v else 'falsa'}", 2,
+            self.diags.append(_node_diag(n.test, f"Condição sempre {'verdadeira' if v else 'falsa'}", 2,
                                          "constant-condition"))
         self.generic_visit(n)
 
     def visit_While(self, n: ast.While):
         v = _const_value(n.test)
         if v is not _NOPE and not v:
-            self.diags.append(_node_diag(n.test, "Condicao do while sempre falsa: o laco nunca executa", 2,
+            self.diags.append(_node_diag(n.test, "Condição do while sempre falsa: o laço nunca executa", 2,
                                          "constant-condition"))
         elif v is not _NOPE and v and not any(isinstance(x, (ast.Break, ast.Return, ast.Raise))
                                                for x in ast.walk(n)):
-            self.diags.append(_node_diag(n.test, "Laco infinito: a condicao e sempre verdadeira e nao ha break, "
+            self.diags.append(_node_diag(n.test, "Laço infinito: a condição é sempre verdadeira e não há break, "
                                          "return nem raise", 2, "infinite-loop"))
         self.generic_visit(n)
 
@@ -211,7 +211,7 @@ class _PyAnalyzer(ast.NodeVisitor):
                     used.add(st.id)
         for name, node in assigned.items():
             if name not in used and not name.startswith("_") and name not in nonlocal_names:
-                self.diags.append(_node_diag(node, f"Variavel '{name}' recebe valor mas nunca e usada", 3,
+                self.diags.append(_node_diag(node, f"Variável '{name}' recebe valor mas nunca e usada", 3,
                                              "unused-variable"))
         # None -> uso de atributo sem checagem, na mesma sequencia de instrucoes
         self._none_flow(fn.body, maybe_none)
@@ -266,7 +266,7 @@ class _PyAnalyzer(ast.NodeVisitor):
                     n.value.id in state:
                 origin = state.pop(n.value.id)
                 what = "e None" if origin == "None" else f"pode ser None (veio de {origin})"
-                self.diags.append(_node_diag(n, f"'{n.value.id}' {what} aqui: possivel erro de NoneType", 2,
+                self.diags.append(_node_diag(n, f"'{n.value.id}' {what} aqui: possível erro de NoneType", 2,
                                              "maybe-none"))
             elif isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in state:
                 origin = state.pop(n.func.id)

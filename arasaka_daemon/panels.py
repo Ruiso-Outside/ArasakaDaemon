@@ -1,5 +1,5 @@
 """
-ARASAKA DAEMON // paineis: terminal, saida, problemas, busca em arquivos,
+Grimório: paineis: terminal, saida, problemas, busca em arquivos,
 icones do explorador, abrir rapido / paleta de comandos, barra de busca.
 """
 from __future__ import annotations
@@ -12,11 +12,11 @@ from pathlib import Path
 from PySide6.QtCore import QFileInfo, QProcess, QProcessEnvironment, QRectF, Qt, QThread, Signal
 from PySide6.QtGui import QColor, QFont, QIcon, QPainter, QPen, QPixmap, QTextCursor
 from PySide6.QtWidgets import (QCheckBox, QDialog, QFileIconProvider, QHBoxLayout,
-                               QLabel, QLineEdit, QListWidget, QListWidgetItem, QPlainTextEdit, QTreeWidget,
+                               QLineEdit, QListWidget, QListWidgetItem, QPlainTextEdit, QTreeWidget,
                                QTreeWidgetItem, QVBoxLayout, QWidget)
 
 from . import languages
-from .kit import FONTS, button, label, spaced
+from .kit import FONTS, button, label
 
 IGNORE_DIRS = {".git", ".hg", ".svn", "node_modules", "__pycache__", ".venv", "venv", "env", "dist", "build",
                "target", ".idea", ".vscode", ".mypy_cache", ".pytest_cache", "bin", "obj", ".gradle", ".next",
@@ -63,7 +63,7 @@ def lang_icon(lang: languages.Language) -> QIcon:
     f.setPixelSize(11 if len(lang.abbr) > 2 else 13)
     f.setBold(True)
     p.setFont(f)
-    p.setPen(QColor(240, 240, 245))
+    p.setPen(QColor("#fbf1df"))
     p.drawText(QRectF(0, 6, 32, 20), Qt.AlignCenter, lang.abbr)
     p.end()
     ic = QIcon(pm)
@@ -79,8 +79,8 @@ def folder_icon(open_: bool = False) -> QIcon:
     pm.fill(Qt.transparent)
     p = QPainter(pm)
     p.setRenderHint(QPainter.Antialiasing)
-    p.setPen(QPen(QColor(227, 18, 31), 2))
-    p.setBrush(QColor(227, 18, 31, 90 if open_ else 40))
+    p.setPen(QPen(QColor("#d9b8ff"), 2))
+    p.setBrush(QColor(217, 184, 255, 90 if open_ else 40))
     from PySide6.QtCore import QPointF
     from PySide6.QtGui import QPolygonF
     p.drawPolygon(QPolygonF([QPointF(3, 8), QPointF(13, 8), QPointF(16, 11), QPointF(29, 11), QPointF(29, 26),
@@ -117,16 +117,16 @@ class Terminal(QWidget):
         lay.addWidget(self.out, 1)
         row = QHBoxLayout()
         row.setContentsMargins(8, 4, 8, 4)
-        self.prompt = label("▶", "red", 0, 13, True)
+        self.prompt = label("▶", "accent", 15, True)
         row.addWidget(self.prompt)
         self.inp = QLineEdit()
         self.inp.setFont(mono_font(13))
-        self.inp.setPlaceholderText("digite um comando e Enter  (setas: historico)")
+        self.inp.setPlaceholderText("digite um comando e Enter  (setas: histórico)")
         self.inp.returnPressed.connect(self.submit)
         self.inp.installEventFilter(self)
         row.addWidget(self.inp, 1)
-        row.addWidget(button("CTRL+C", "ghost", self.interrupt, "Interrompe o comando atual"))
-        row.addWidget(button("REINICIAR", "ghost", self.restart))
+        row.addWidget(button("Ctrl+C", "ghost", self.interrupt, "Interrompe o comando atual"))
+        row.addWidget(button("Reiniciar", "ghost", self.restart))
         lay.addLayout(row)
         self.history: list[str] = []
         self.hidx = 0
@@ -152,7 +152,7 @@ class Terminal(QWidget):
         self.proc.readyReadStandardOutput.connect(self._read)
         argv = languages.interactive_shell()
         self.proc.start(argv[0], argv[1:])
-        self.append(f"■ shell: {Path(argv[0]).name}  ·  {self.cwd}\n", "#ff2e40")
+        self.append(f"■ shell: {Path(argv[0]).name}  ·  {self.cwd}\n", "#d9b8ff")
 
     def _read(self):
         data = bytes(self.proc.readAllStandardOutput())
@@ -171,7 +171,7 @@ class Terminal(QWidget):
             c.insertText(text, fmt)
         else:
             fmt = c.charFormat()
-            fmt.setForeground(QColor("#c9c9cf"))
+            fmt.setForeground(QColor("#c0d3ce"))
             c.insertText(text, fmt)
         self.out.setTextCursor(c)
         self.out.ensureCursorVisible()
@@ -179,7 +179,7 @@ class Terminal(QWidget):
     def run(self, command: str):
         if not self.proc or self.proc.state() == QProcess.NotRunning:
             self.restart()
-        self.append(f"\n$ {command}\n", "#ececf0")
+        self.append(f"\n$ {command}\n", "#fbf1df")
         self.proc.write((command + "\n").encode("utf-8"))
 
     def submit(self):
@@ -194,7 +194,7 @@ class Terminal(QWidget):
         self.run(cmd)
 
     def interrupt(self):
-        self.append("\n^C (reiniciando o shell)\n", "#ff2e40")
+        self.append("\n^C (reiniciando o shell)\n", "#d9b8ff")
         self.restart()
 
     def eventFilter(self, obj, e):
@@ -222,7 +222,7 @@ class OutputPanel(QPlainTextEdit):
         self.proc: QProcess | None = None
         self.t0 = 0.0
 
-    def append_color(self, text: str, color="#c9c9cf"):
+    def append_color(self, text: str, color="#c0d3ce"):
         c = self.textCursor()
         c.movePosition(QTextCursor.End)
         fmt = c.charFormat()
@@ -238,8 +238,8 @@ class OutputPanel(QPlainTextEdit):
         import time
         self.stop()
         self.clear()
-        self.append_color(f"■ {title}\n", "#ff2e40")
-        self.append_color(f"{' '.join(argv[-1:]) if len(argv) > 2 else ' '.join(argv)}\n\n", "#55555e")
+        self.append_color(f"■ {title}\n", "#d9b8ff")
+        self.append_color(f"{' '.join(argv[-1:]) if len(argv) > 2 else ' '.join(argv)}\n\n", "#96b1b1")
         self.proc = QProcess(self)
         self.proc.setProcessChannelMode(QProcess.SeparateChannels)
         self.proc.setWorkingDirectory(str(cwd))
@@ -252,10 +252,10 @@ class OutputPanel(QPlainTextEdit):
         self.proc.readyReadStandardOutput.connect(
             lambda: self.append_color(self._dec(self.proc.readAllStandardOutput())))
         self.proc.readyReadStandardError.connect(
-            lambda: self.append_color(self._dec(self.proc.readAllStandardError()), "#ff6b7a"))
+            lambda: self.append_color(self._dec(self.proc.readAllStandardError()), "#ff8f7a"))
         self.proc.finished.connect(self._done)
         self.proc.errorOccurred.connect(lambda e: e == QProcess.FailedToStart and
-                                        self.append_color(f"!! nao foi possivel iniciar {argv[0]}\n", "#ff2e40"))
+                                        self.append_color(f"!! não foi possível iniciar {argv[0]}\n", "#ff8f7a"))
         self.t0 = time.time()
         if os.name == "nt" and argv[:1] == ["cmd"]:
             # o cmd.exe tem regras proprias de aspas: passa a linha de comando crua
@@ -277,20 +277,20 @@ class OutputPanel(QPlainTextEdit):
     def _done(self, code, _st):
         import time
         dt = time.time() - self.t0
-        self.append_color(f"\n■ processo finalizado · codigo {code} · {dt:.2f}s\n",
-                          "#ececf0" if code == 0 else "#ff2e40")
+        self.append_color(f"\n■ processo finalizado · código {code} · {dt:.2f}s\n",
+                          "#fbf1df" if code == 0 else "#ff8f7a")
         self.finished.emit(code)
 
     def stop(self):
         if self.running():
             self.proc.kill()
             self.proc.waitForFinished(800)
-            self.append_color("\n■ interrompido\n", "#ff2e40")
+            self.append_color("\n■ interrompido\n", "#ff8f7a")
 
     def write_input(self, text: str):
         if self.running():
             self.proc.write((text + "\n").encode("utf-8"))
-            self.append_color(text + "\n", "#ffd08a")
+            self.append_color(text + "\n", "#ffd98f")
 
 
 class ProblemsPanel(QTreeWidget):
@@ -320,11 +320,11 @@ class ProblemsPanel(QTreeWidget):
             for d in sorted(diags, key=lambda x: (x.get("severity", 1), x["range"]["start"]["line"])):
                 s = d["range"]["start"]
                 sev = d.get("severity", 1)
-                tag = "ERRO " if sev == 1 else "AVISO" if sev == 2 else "INFO "
+                tag = "ERRO " if sev == 1 else "Aviso" if sev == 2 else "INFO "
                 it = QTreeWidgetItem([f"{tag}  {d.get('message', '').splitlines()[0][:160]}   "
                                       f"[{s['line'] + 1}:{s['character'] + 1}]"])
-                it.setForeground(0, QColor("#ff2e40") if sev == 1 else QColor("#ffb347") if sev == 2
-                                 else QColor("#8fc1c4"))
+                it.setForeground(0, QColor("#ff8f7a") if sev == 1 else QColor("#ffc46b") if sev == 2
+                                 else QColor("#8fd8d3"))
                 it.setData(0, Qt.UserRole, (path, s["line"], s["character"]))
                 top.addChild(it)
             self.addTopLevelItem(top)
@@ -395,7 +395,7 @@ class SearchPanel(QWidget):
         lay = QVBoxLayout(self)
         lay.setContentsMargins(12, 10, 12, 10)
         lay.setSpacing(8)
-        lay.addWidget(label("BUSCAR NOS ARQUIVOS", "section", 3))
+        lay.addWidget(label("Buscar nos arquivos", "section"))
         self.q = QLineEdit()
         self.q.setPlaceholderText("texto ou regex  (Enter)")
         self.q.returnPressed.connect(self.search)
@@ -406,14 +406,14 @@ class SearchPanel(QWidget):
         lay.addWidget(self.inc)
         row = QHBoxLayout()
         self.case = QCheckBox("Aa")
-        self.case.setToolTip("Diferenciar maiusculas")
+        self.case.setToolTip("Diferenciar maiúsculas")
         self.rx = QCheckBox(".*")
-        self.rx.setToolTip("Expressao regular")
+        self.rx.setToolTip("Expressão regular")
         row.addWidget(self.case)
         row.addWidget(self.rx)
         row.addStretch()
         lay.addLayout(row)
-        self.info = label("", "muted", 0.5, 12)
+        self.info = label("", "muted", 14)
         lay.addWidget(self.info)
         self.tree = QTreeWidget()
         self.tree.setHeaderHidden(True)
@@ -464,7 +464,7 @@ class Picker(QDialog):
 
     def __init__(self, parent, placeholder: str, items: list[tuple[str, str, object]], icon_fn=None):
         super().__init__(parent, Qt.Popup | Qt.FramelessWindowHint)
-        self.setStyleSheet("QDialog { background: #070708; border: 1px solid #e3121f; }")
+        self.setStyleSheet("QDialog { background: #163a46; border: 1px solid #d9b8ff; }")
         self.resize(640, 440)
         lay = QVBoxLayout(self)
         lay.setContentsMargins(8, 8, 8, 8)
@@ -535,7 +535,7 @@ class FindBar(QWidget):
         super().__init__()
         self.get_editor = get_editor
         self.setObjectName("findbar")
-        self.setStyleSheet("QWidget#findbar { background: #070708; border-bottom: 1px solid #3a0a0f; }")
+        self.setStyleSheet("QWidget#findbar { background: #163a46; border-bottom: 1px solid #1d4753; }")
         lay = QVBoxLayout(self)
         lay.setContentsMargins(10, 6, 10, 6)
         lay.setSpacing(4)
@@ -552,7 +552,7 @@ class FindBar(QWidget):
         for cb in (self.case, self.word, self.rx):
             cb.toggled.connect(self.update_hits)
             r1.addWidget(cb)
-        self.count = label("", "muted", 0.5, 12)
+        self.count = label("", "muted", 14)
         self.count.setMinimumWidth(80)
         r1.addWidget(self.count)
         r1.addWidget(button("↑", "ghost", lambda: self.step(False)))
@@ -565,8 +565,8 @@ class FindBar(QWidget):
         self.repl = QLineEdit()
         self.repl.setPlaceholderText("substituir por")
         r2.addWidget(self.repl, 1)
-        r2.addWidget(button("SUBSTITUIR", "ghost", self.replace_one))
-        r2.addWidget(button("TODOS", "ghost", self.replace_all))
+        r2.addWidget(button("Substituir", "ghost", self.replace_one))
+        r2.addWidget(button("Todos", "ghost", self.replace_all))
         lay.addWidget(self.rrow)
         self.hide()
 

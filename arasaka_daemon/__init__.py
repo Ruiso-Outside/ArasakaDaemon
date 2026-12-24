@@ -1,1 +1,1 @@
-"""ARASAKA DAEMON: IDE com tema Arasaka para Linux e Windows."""
+"""Grimório: IDE com tema Arasaka para Linux e Windows."""

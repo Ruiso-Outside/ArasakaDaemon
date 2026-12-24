@@ -1,5 +1,5 @@
 """
-ARASAKA DAEMON // paineis de inteligencia e ferramentas:
+Grimório: paineis de inteligencia e ferramentas:
 estrutura (arvore de simbolos), referencias e hierarquias, Search Everywhere,
 historico local, profiler, depurador, alterar assinatura e exclusao segura.
 """
@@ -21,8 +21,8 @@ from .kit import button, label
 from .lsp import SYMBOL_GLYPH, SYMBOL_KIND
 from .panels import lang_icon, mono_font
 
-KIND_COLOR = {5: "#ff9e64", 6: "#7fd1ff", 12: "#7fd1ff", 9: "#7fd1ff", 11: "#c3a6ff", 10: "#ffd08a",
-              13: "#d8d8de", 14: "#ff5d6a", 8: "#9fd8b0", 7: "#9fd8b0", 23: "#ff9e64", 2: "#e3121f"}
+KIND_COLOR = {5: "#f3b27a", 6: "#86d0f2", 12: "#86d0f2", 9: "#86d0f2", 11: "#d9b8ff", 10: "#ffd98f",
+              13: "#fbf1df", 14: "#ff8f7a", 8: "#a9dfae", 7: "#a9dfae", 23: "#f3b27a", 2: "#d9b8ff"}
 
 
 def _sym_text(s: dict) -> str:
@@ -39,12 +39,12 @@ class StructurePanel(QWidget):
         lay = QVBoxLayout(self)
         lay.setContentsMargins(12, 10, 12, 10)
         lay.setSpacing(8)
-        lay.addWidget(label("ESTRUTURA", "section", 3))
+        lay.addWidget(label("Estrutura", "section"))
         self.q = QLineEdit()
-        self.q.setPlaceholderText("filtrar simbolos")
+        self.q.setPlaceholderText("filtrar símbolos")
         self.q.textChanged.connect(self.rebuild)
         lay.addWidget(self.q)
-        self.info = label("", "dim", 0.5, 12)
+        self.info = label("", "dim", 14)
         lay.addWidget(self.info)
         self.tree = QTreeWidget()
         self.tree.setHeaderHidden(True)
@@ -58,7 +58,7 @@ class StructurePanel(QWidget):
     def set_symbols(self, path: str, syms: list[dict], source: str):
         self.path, self.syms = path, syms
         n = sum(1 for _ in self._walk(syms))
-        self.info.setText(f"{Path(path).name}  ·  {n} simbolo(s)  ·  {source}" if path else "")
+        self.info.setText(f"{Path(path).name}  ·  {n} símbolo(s)  ·  {source}" if path else "")
         self.rebuild()
 
     def _walk(self, syms):
@@ -77,7 +77,7 @@ class StructurePanel(QWidget):
                 if not match and not any(q in c["name"].lower() for c in self._walk(kids)):
                     continue
                 it = QTreeWidgetItem([_sym_text(s) + (f"   {s['detail'][:40]}" if s.get("detail") else "")])
-                it.setForeground(0, QColor(KIND_COLOR.get(s.get("kind"), "#c9c9cf")))
+                it.setForeground(0, QColor(KIND_COLOR.get(s.get("kind"), "#c0d3ce")))
                 it.setToolTip(0, f"{SYMBOL_KIND.get(s.get('kind'), 'simbolo')}  ·  linha {s['line'] + 1}")
                 it.setData(0, Qt.UserRole, (self.path, s["line"], s.get("col", 0)))
                 if parent is None:
@@ -106,9 +106,9 @@ class LocationsPanel(QWidget):
         lay.setSpacing(0)
         bar = QHBoxLayout()
         bar.setContentsMargins(10, 4, 10, 4)
-        self.title = label("", "red", 1, 12, True)
+        self.title = label("", "accent", 14, True)
         bar.addWidget(self.title, 1)
-        self.flip = button("⇄ INVERTER", "ghost", self._flip)
+        self.flip = button("⇄ Inverter", "ghost", self._flip)
         self.flip.hide()
         bar.addWidget(self.flip)
         lay.addLayout(bar)
@@ -209,14 +209,14 @@ class LocationsPanel(QWidget):
 # ================================================================ Search Everywhere
 class SearchEverywhere(QDialog):
     """Shift Shift: arquivos, simbolos, acoes da IDE e configuracoes num unico campo."""
-    CATS = [("all", "TUDO"), ("file", "ARQUIVOS"), ("symbol", "SIMBOLOS"), ("action", "ACOES"),
-            ("setting", "CONFIGURACOES")]
+    CATS = [("all", "Tudo"), ("file", "Arquivos"), ("symbol", "Símbolos"), ("action", "Ações"),
+            ("setting", "Configurações")]
 
     def __init__(self, parent, providers: dict, async_symbols=None):
         super().__init__(parent, Qt.Popup | Qt.FramelessWindowHint)
-        self.setStyleSheet("QDialog { background: #070708; border: 1px solid #e3121f; }"
-                           "QPushButton#cat { padding: 5px 12px; border: none; color: #8c8c96; background: transparent;}"
-                           "QPushButton#cat:checked { color: #ffffff; border-bottom: 2px solid #e3121f; }")
+        self.setStyleSheet("QDialog { background: #163a46; border: 1px solid #d9b8ff; }"
+                           "QPushButton#cat { padding: 5px 12px; border: none; color: #c0d3ce; background: transparent;}"
+                           "QPushButton#cat:checked { color: #fbf1df; border-bottom: 2px solid #d9b8ff; }")
         self.resize(760, 520)
         lay = QVBoxLayout(self)
         lay.setContentsMargins(8, 8, 8, 8)
@@ -231,10 +231,10 @@ class SearchEverywhere(QDialog):
             row.addWidget(b)
             self.cat_btns[key] = b
         row.addStretch()
-        row.addWidget(label("Tab: categoria  ·  Shift Shift", "dim", 0.5, 11))
+        row.addWidget(label("Tab: categoria  ·  Shift Shift", "dim", 14))
         lay.addLayout(row)
         self.q = QLineEdit()
-        self.q.setPlaceholderText("buscar em tudo: arquivos, classes, funcoes, acoes, configuracoes...")
+        self.q.setPlaceholderText("buscar em tudo: arquivos, classes, funções, ações, configurações...")
         self.q.textChanged.connect(lambda _t: self._timer.start())
         self.q.installEventFilter(self)
         lay.addWidget(self.q)
@@ -353,9 +353,9 @@ class HistoryDialog(QDialog):
         self.history, self.current_text, self.on_restore = history, current_text, on_restore
         lay = QVBoxLayout(self)
         lay.setContentsMargins(14, 12, 14, 12)
-        lay.addWidget(label(title.upper(), "section", 3))
-        lay.addWidget(label("Fotos automaticas: ao salvar, executar, recarregar, excluir, refatorar e a cada poucos "
-                            "minutos de edicao. Independente do git.", "dim", 0.3, 12, wrap=True))
+        lay.addWidget(label(title, "section"))
+        lay.addWidget(label("Fotos automáticas: ao salvar, executar, recarregar, excluir, refatorar e a cada poucos "
+                            "minutos de edição. Independente do git.", "dim", 14, wrap=True))
         sp = QSplitter(Qt.Horizontal)
         self.tree = QTreeWidget()
         self.tree.setHeaderHidden(True)
@@ -371,19 +371,19 @@ class HistoryDialog(QDialog):
         sp.setSizes([360, 740])
         lay.addWidget(sp, 1)
         row = QHBoxLayout()
-        self.info = label("", "muted", 0.5, 12)
+        self.info = label("", "muted", 14)
         row.addWidget(self.info, 1)
-        self.btn_restore = button("RESTAURAR ESTA VERSAO", "primary", self._restore)
+        self.btn_restore = button("Restaurar esta versão", "primary", self._restore)
         row.addWidget(self.btn_restore)
-        row.addWidget(button("FECHAR", "ghost", self.reject))
+        row.addWidget(button("Fechar", "ghost", self.reject))
         lay.addLayout(row)
         for f, n, last in files:
             exists = Path(f).exists()
-            top = QTreeWidgetItem([f"{Path(f).name}   {n}" + ("" if exists else "   [EXCLUIDO]")])
+            top = QTreeWidgetItem([f"{Path(f).name}   {n}" + ("" if exists else "   (excluído)")])
             top.setToolTip(0, str(f))
             top.setIcon(0, lang_icon(languages.detect(str(f))))
             if not exists:
-                top.setForeground(0, QColor("#ff5d6a"))
+                top.setForeground(0, QColor("#ff8f7a"))
             self.tree.addTopLevelItem(top)
             for snap in history.list(Path(f)):
                 it = QTreeWidgetItem([f"{time.strftime('%d/%m %H:%M:%S', time.localtime(snap['time']))}  "
@@ -414,14 +414,14 @@ class HistoryDialog(QDialog):
         cur = self._current(path)
         text = unified(cur, old, "atual", f"foto {time.strftime('%H:%M:%S', time.localtime(snap['time']))}")
         if not text:
-            text = "(identico a versao atual)\n\n" + old
+            text = "(idêntico à versão atual)\n\n" + old
         self.info.setText(f"{snap.get('lines', '?')} linhas  ·  {snap.get('label', '')}  ·  {ago(snap['time'])}")
         c = self.diff.textCursor()
         for ln in text.splitlines(True):
             f = QTextCharFormat()
-            f.setForeground(QColor("#64c88c") if ln.startswith("+") and not ln.startswith("+++") else
-                            QColor("#ff5d6a") if ln.startswith("-") and not ln.startswith("---") else
-                            QColor("#7fd1ff") if ln.startswith("@@") else QColor("#c9c9cf"))
+            f.setForeground(QColor("#7edca8") if ln.startswith("+") and not ln.startswith("+++") else
+                            QColor("#ff8f7a") if ln.startswith("-") and not ln.startswith("---") else
+                            QColor("#86d0f2") if ln.startswith("@@") else QColor("#c0d3ce"))
             c.insertText(ln, f)
         self.diff.moveCursor(QTextCursor.Start)
 
@@ -443,12 +443,12 @@ class ProfilerPanel(QWidget):
         lay = QVBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(0)
-        self.summary = label("Rode EXECUTAR > Executar com profiler (Ctrl+Alt+F5).", "muted", 0.5, 12)
+        self.summary = label("Rode EXECUTAR > Executar com profiler (Ctrl+Alt+F5).", "muted", 14)
         self.summary.setContentsMargins(10, 6, 10, 6)
         lay.addWidget(self.summary)
         sp = QSplitter(Qt.Horizontal)
         self.table = QTreeWidget()
-        self.table.setHeaderLabels(["FUNCAO", "LOCAL", "CHAMADAS", "PROPRIO (s)", "ACUMULADO (s)", "%"])
+        self.table.setHeaderLabels(["Função", "Local", "Chamadas", "PROPRIO (s)", "ACUMULADO (s)", "%"])
         self.table.setRootIsDecorated(False)
         self.table.setFont(mono_font(12))
         self.table.setSortingEnabled(True)
@@ -456,7 +456,7 @@ class ProfilerPanel(QWidget):
         self.table.itemDoubleClicked.connect(self._open)
         sp.addWidget(self.table)
         self.mem = QTreeWidget()
-        self.mem.setHeaderLabels(["MEMORIA ALOCADA (linha)", "KB", "BLOCOS"])
+        self.mem.setHeaderLabels(["MEMORIA ALOCADA (linha)", "KB", "Blocos"])
         self.mem.setRootIsDecorated(False)
         self.mem.setFont(mono_font(12))
         self.mem.itemDoubleClicked.connect(self._open)
@@ -467,9 +467,9 @@ class ProfilerPanel(QWidget):
     def show_python(self, data: dict, root: Path | None):
         def mb(b):
             return f"{b / 1048576:.1f} MB"
-        self.summary.setText(f"TEMPO {data.get('wall', 0):.3f}s  ·  CPU {data.get('cpu', 0):.3f}s  ·  PICO DE MEMORIA "
-                             f"(Python) {mb(data.get('peak', 0))}  ·  RSS {mb(data.get('rss', 0))}  ·  THREADS "
-                             f"{data.get('threads', 1)}" + (f"  ·  ERRO {data['error']}" if data.get("error") else ""))
+        self.summary.setText(f"Tempo {data.get('wall', 0):.3f}s  ·  CPU {data.get('cpu', 0):.3f}s  ·  PICO DE MEMORIA "
+                             f"(Python) {mb(data.get('peak', 0))}  ·  memória {mb(data.get('rss', 0))}  ·  threads "
+                             f"{data.get('threads', 1)}" + (f"  ·  erro {data['error']}" if data.get("error") else ""))
         self.table.clear()
         self.table.setSortingEnabled(False)
         total = max(1e-9, data.get("wall", 0))
@@ -480,10 +480,10 @@ class ProfilerPanel(QWidget):
             it = _NumItem([r["func"], loc, str(r["calls"]), f"{r['tottime']:.4f}", f"{r['cumtime']:.4f}",
                            f"{100 * r['cumtime'] / total:.1f}"])
             if self._is_user(r["file"], root):
-                it.setForeground(0, QColor("#ffffff"))
+                it.setForeground(0, QColor("#fbf1df"))
             else:
                 for c in range(6):
-                    it.setForeground(c, QColor("#6a6a74"))
+                    it.setForeground(c, QColor("#96b1b1"))
             it.setData(0, Qt.UserRole, (r["file"], max(0, r["line"] - 1), 0))
             self.table.addTopLevelItem(it)
         for c in range(6):
@@ -501,9 +501,9 @@ class ProfilerPanel(QWidget):
     def show_generic(self, data: dict, title: str):
         self.table.clear()
         self.mem.clear()
-        self.summary.setText(f"{title}  ·  TEMPO {data.get('wall', 0):.3f}s  ·  CPU {data.get('cpu', 0):.3f}s "
-                             f"(usuario {data.get('user', 0):.3f}s, sistema {data.get('sys', 0):.3f}s)  ·  MEMORIA "
-                             f"MAXIMA {data.get('rss', 0) / 1048576:.1f} MB  ·  CODIGO {data.get('code')}")
+        self.summary.setText(f"{title}  ·  tempo {data.get('wall', 0):.3f}s  ·  CPU {data.get('cpu', 0):.3f}s "
+                             f"(usuário {data.get('user', 0):.3f}s, sistema {data.get('sys', 0):.3f}s)  ·  MEMORIA "
+                             f"MAXIMA {data.get('rss', 0) / 1048576:.1f} MB  ·  código {data.get('code')}")
 
     @staticmethod
     def _noise(f: str, func: str) -> bool:
@@ -550,13 +550,13 @@ class DebugPanel(QWidget):
         lay.setSpacing(0)
         bar = QHBoxLayout()
         bar.setContentsMargins(8, 4, 8, 4)
-        self.state = label("parado", "muted", 1, 12, True)
+        self.state = label("parado", "muted", 14, True)
         bar.addWidget(self.state)
         bar.addStretch()
         self.btns = {}
-        for key, text, tip in [("continue", "▶ CONTINUAR", "F9"), ("pause", "⏸ PAUSAR", ""),
-                               ("next", "↷ PULAR", "F8 (step over)"), ("step", "↘ ENTRAR", "F7 (step into)"),
-                               ("out", "↗ SAIR", "Shift+F8 (step out)"), ("quit", "■ PARAR", "Ctrl+F2")]:
+        for key, text, tip in [("continue", "▶ Continuar", "F9"), ("pause", "⏸ Pausar", ""),
+                               ("next", "↷ Pular", "F8 (step over)"), ("step", "↘ Entrar", "F7 (step into)"),
+                               ("out", "↗ Sair", "Shift+F8 (step out)"), ("quit", "■ Parar", "Ctrl+F2")]:
             b = button(text, "ghost", lambda k=key: self.command.emit({"cmd": k}), tip)
             bar.addWidget(b)
             self.btns[key] = b
@@ -565,30 +565,30 @@ class DebugPanel(QWidget):
         self.stack = QListWidget()
         self.stack.setFont(mono_font(12))
         self.stack.currentRowChanged.connect(self._frame)
-        sp.addWidget(self._titled("PILHA DE CHAMADAS", self.stack))
+        sp.addWidget(self._titled("Pilha de chamadas", self.stack))
         self.vars = QTreeWidget()
-        self.vars.setHeaderLabels(["VARIAVEL", "VALOR", "TIPO"])
+        self.vars.setHeaderLabels(["Variável", "Valor", "Tipo"])
         self.vars.setFont(mono_font(12))
         self.vars.itemExpanded.connect(self._expand)
-        sp.addWidget(self._titled("VARIAVEIS", self.vars))
+        sp.addWidget(self._titled("Variáveis", self.vars))
         right = QWidget()
         rl = QVBoxLayout(right)
         rl.setContentsMargins(0, 0, 0, 0)
         rl.setSpacing(2)
         self.watch = QTreeWidget()
-        self.watch.setHeaderLabels(["OBSERVAR", "VALOR"])
+        self.watch.setHeaderLabels(["Observar", "Valor"])
         self.watch.setFont(mono_font(12))
         self.watch.setRootIsDecorated(False)
         self.watch.itemDoubleClicked.connect(self._remove_watch)
         wrow = QHBoxLayout()
         self.watch_in = QLineEdit()
-        self.watch_in.setPlaceholderText("+ expressao para observar")
+        self.watch_in.setPlaceholderText("+ expressão para observar")
         self.watch_in.returnPressed.connect(self._add_watch)
         wrow.addWidget(self.watch_in)
-        rl.addWidget(label("  EXPRESSOES OBSERVADAS (duplo clique remove)", "section", 2, 11))
+        rl.addWidget(label("  EXPRESSOES OBSERVADAS (duplo clique remove)", "section", 14))
         rl.addWidget(self.watch, 1)
         rl.addLayout(wrow)
-        rl.addWidget(label("  AVALIAR EXPRESSAO (no contexto pausado)", "section", 2, 11))
+        rl.addWidget(label("  AVALIAR EXPRESSAO (no contexto pausado)", "section", 14))
         self.console = QPlainTextEdit()
         self.console.setObjectName("console")
         self.console.setReadOnly(True)
@@ -596,7 +596,7 @@ class DebugPanel(QWidget):
         rl.addWidget(self.console, 1)
         self.eval_in = QLineEdit()
         self.eval_in.setFont(mono_font(12))
-        self.eval_in.setPlaceholderText("expressao ou instrucao Python + Enter  (ex.: len(itens), x = 10)")
+        self.eval_in.setPlaceholderText("expressão ou instrução Python + Enter  (ex.: len(itens), x = 10)")
         self.eval_in.returnPressed.connect(self._eval)
         rl.addWidget(self.eval_in)
         sp.addWidget(right)
@@ -615,12 +615,12 @@ class DebugPanel(QWidget):
         l = QVBoxLayout(box)
         l.setContentsMargins(0, 0, 0, 0)
         l.setSpacing(2)
-        l.addWidget(label("  " + title, "section", 2, 11))
+        l.addWidget(label("  " + title, "section", 14))
         l.addWidget(w, 1)
         return box
 
     def set_running(self, running: bool, active: bool = True):
-        self.state.setText(("EXECUTANDO" if running else "PAUSADO") if active else "SEM SESSAO")
+        self.state.setText(("Executando" if running else "Pausado") if active else "Sem sessão")
         for k, b in self.btns.items():
             b.setEnabled(active and (k in ("pause", "quit") if running else k != "pause"))
         self.eval_in.setEnabled(active and not running)
@@ -635,8 +635,8 @@ class DebugPanel(QWidget):
         self.stack.setCurrentRow(ev.get("frame", 0))
         self._loading_frame = False
         if ev.get("exception"):
-            self.state.setText("EXCECAO: " + ev["exception"][:80])
-            self.log(f"!! {ev['exception']}\n", "#ff5d6a")
+            self.state.setText("Exceção: " + ev["exception"][:80])
+            self.log(f"!! {ev['exception']}\n", "#ff8f7a")
         self.vars.clear()
         for v in ev.get("vars", []):
             self.vars.addTopLevelItem(self._var_item(v, v["name"]))
@@ -646,12 +646,12 @@ class DebugPanel(QWidget):
         for w in ev.get("watches", []):
             it = QTreeWidgetItem([w["expr"], w["value"]])
             if not w.get("ok", True):
-                it.setForeground(1, QColor("#ff5d6a"))
+                it.setForeground(1, QColor("#ff8f7a"))
             self.watch.addTopLevelItem(it)
 
     def _var_item(self, v: dict, path: str | None) -> QTreeWidgetItem:
         it = QTreeWidgetItem([v["name"], v["value"], v.get("type", "")])
-        it.setForeground(0, QColor("#7fd1ff"))
+        it.setForeground(0, QColor("#86d0f2"))
         it.setData(0, Qt.UserRole, path)
         if v.get("expandable") and path:
             it.setChildIndicatorPolicy(QTreeWidgetItem.ShowIndicator)
@@ -699,15 +699,15 @@ class DebugPanel(QWidget):
     def _eval(self):
         t = self.eval_in.text().strip()
         if t:
-            self.log(f">>> {t}\n", "#ececf0")
+            self.log(f">>> {t}\n", "#fbf1df")
             self.command.emit({"cmd": "eval", "expr": t})
             self.eval_in.clear()
 
     def show_eval(self, ev: dict):
         self.log(f"{ev.get('value', '')}" + (f"   ({ev['type']})" if ev.get("type") else "") + "\n",
-                 "#9fd8b0" if ev.get("ok") else "#ff5d6a")
+                 "#a9dfae" if ev.get("ok") else "#ff8f7a")
 
-    def log(self, text: str, color="#c9c9cf"):
+    def log(self, text: str, color="#c0d3ce"):
         c = self.console.textCursor()
         c.movePosition(QTextCursor.End)
         f = QTextCharFormat()
@@ -725,17 +725,17 @@ class ChangeSignatureDialog(QDialog):
         self.resize(720, 460)
         lay = QVBoxLayout(self)
         lay.setContentsMargins(16, 14, 16, 14)
-        lay.addWidget(label("ALTERAR ASSINATURA", "section", 3))
-        lay.addWidget(label(f"{name}  ·  {n_calls} chamada(s) no projeto serao atualizadas. Parametros novos recebem o "
-                            "valor padrao nas chamadas.", "muted", 0.3, 12, wrap=True))
+        lay.addWidget(label("Alterar assinatura", "section"))
+        lay.addWidget(label(f"{name}  ·  {n_calls} chamada(s) no projeto serão atualizadas. Parâmetros novos recebem o "
+                            "valor padrão nas chamadas.", "muted", 14, wrap=True))
         row = QHBoxLayout()
-        row.addWidget(label("NOME", "muted", 2, 12, True))
+        row.addWidget(label("Nome", "muted", 14, True))
         self.name = QLineEdit(name)
         self.name.textChanged.connect(self._preview)
         row.addWidget(self.name, 1)
         lay.addLayout(row)
         self.table = QTableWidget(0, 2)
-        self.table.setHorizontalHeaderLabels(["PARAMETRO (como na definicao)", "VALOR NAS CHAMADAS (novos)"])
+        self.table.setHorizontalHeaderLabels(["PARAMETRO (como na definição)", "VALOR NAS CHAMADAS (novos)"])
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
         self.table.setFont(mono_font(12))
@@ -744,20 +744,20 @@ class ChangeSignatureDialog(QDialog):
         for i, p in enumerate(params):
             self._add_row(p, "", i)
         btns = QHBoxLayout()
-        btns.addWidget(button("+ ADICIONAR", "ghost", lambda: self._add_row("novo", "None", None)))
-        btns.addWidget(button("− REMOVER", "ghost", self._remove))
+        btns.addWidget(button("+ Adicionar", "ghost", lambda: self._add_row("novo", "None", None)))
+        btns.addWidget(button("− Remover", "ghost", self._remove))
         btns.addWidget(button("↑", "ghost", lambda: self._move(-1)))
         btns.addWidget(button("↓", "ghost", lambda: self._move(1)))
         btns.addStretch()
         lay.addLayout(btns)
-        self.preview = label("", "red", 0.5, 13)
+        self.preview = label("", "accent", 15)
         self.preview.setFont(mono_font(13))
         self.preview.setWordWrap(True)
         lay.addWidget(self.preview)
         ok = QHBoxLayout()
         ok.addStretch()
-        ok.addWidget(button("CANCELAR", "ghost", self.reject))
-        ok.addWidget(button("REFATORAR", "primary", self.accept))
+        ok.addWidget(button("Cancelar", "ghost", self.reject))
+        ok.addWidget(button("Refatorar", "primary", self.accept))
         lay.addLayout(ok)
         self._preview()
 
@@ -771,7 +771,7 @@ class ChangeSignatureDialog(QDialog):
         if orig is not None:
             b.setFlags(b.flags() & ~Qt.ItemIsEditable)
             b.setText("(existente)")
-            b.setForeground(QColor("#55555e"))
+            b.setForeground(QColor("#96b1b1"))
         self.table.setItem(r, 0, a)
         self.table.setItem(r, 1, b)
         self.table.blockSignals(False)
@@ -818,14 +818,14 @@ class UsagesDialog(QDialog):
         self.resize(900, 520)
         lay = QVBoxLayout(self)
         lay.setContentsMargins(16, 14, 16, 14)
-        lay.addWidget(label(title.upper(), "section", 3))
-        lay.addWidget(label(intro, "muted", 0.3, 12, wrap=True))
+        lay.addWidget(label(title, "section"))
+        lay.addWidget(label(intro, "muted", 14, wrap=True))
         self.panel = LocationsPanel()
         self.panel.root = root
-        self.panel.show_locations("USOS ENCONTRADOS", hits)
+        self.panel.show_locations("Usos encontrados", hits)
         lay.addWidget(self.panel, 1)
         row = QHBoxLayout()
         row.addStretch()
-        row.addWidget(button("CANCELAR", "primary", self.reject))
+        row.addWidget(button("Cancelar", "primary", self.reject))
         row.addWidget(button(confirm, "ghost", self.accept))
         lay.addLayout(row)

@@ -1,5 +1,5 @@
 """
-ARASAKA DAEMON // registro de linguagens.
+Grimório: registro de linguagens.
 
 Cada linguagem define: extensoes, regras de realce, comentarios, como
 executar o arquivo atual, quais servidores LSP usar e como instala-los.

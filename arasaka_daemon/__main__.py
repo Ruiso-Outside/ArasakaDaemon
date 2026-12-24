@@ -1,5 +1,5 @@
 """
-ARASAKA DAEMON // ponto de entrada.
+Grimório: ponto de entrada.
 
   arasaka-daemon                 abre a IDE (restaura a ultima sessao)
   arasaka-daemon PASTA           abre a pasta como projeto

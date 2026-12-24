@@ -1,5 +1,5 @@
 """
-ARASAKA DAEMON // cliente LSP (Language Server Protocol).
+Grimório: cliente LSP (Language Server Protocol).
 
 Um servidor por (linguagem, pasta do projeto), conversando por stdio com
 mensagens JSON-RPC. Suporta: sincronizacao de documentos, diagnosticos,
@@ -117,7 +117,7 @@ class LspClient(QObject):
         self.proc.start(self.cmd[0], self.cmd[1:])
         params = {
             "processId": os.getpid(),
-            "clientInfo": {"name": "Arasaka Daemon", "version": "1.0"},
+            "clientInfo": {"name": "Grimório", "version": "1.0"},
             "rootUri": to_uri(self.root),
             "rootPath": str(self.root),
             "workspaceFolders": [{"uri": to_uri(self.root), "name": self.root.name}],

@@ -1,6 +1,6 @@
-# ARASAKA DAEMON
+# Grimório
 
-IDE de programação com tema Arasaka para **Linux e Windows**, com foco em suporte às linguagens
+IDE de programação para **Linux e Windows**, com foco em suporte às linguagens
 populares.
 
 O suporte a linguagens tem duas camadas:
@@ -17,12 +17,12 @@ O suporte a linguagens tem duas camadas:
    instalado, você ganha:
    - autocompletar inteligente (`Ctrl+Espaço` ou automático ao digitar);
    - **erros e avisos em tempo real**, com sublinhado ondulado, marcador ao lado do número da linha e
-     a aba PROBLEMAS;
+     a aba Problemas;
    - documentação ao passar o mouse;
    - **ir para definição** (`F12` ou `Ctrl+clique`);
    - **formatar documento** (`Shift+Alt+F`).
 
-   Servidores suportados (todos instaláveis pela aba **LINGUAGENS**):
+   Servidores suportados (todos instaláveis pela aba **Linguagens**):
 
    | Linguagem | Servidor |
    |---|---|
@@ -97,15 +97,15 @@ O instalador:
 - instala o Python 3.12 pelo winget, se ainda não houver Python;
 - cria os atalhos no Menu Iniciar e na Área de Trabalho;
 - adiciona o comando `arasaka-daemon` ao PATH;
-- adiciona **"Abrir no Arasaka Daemon"** no menu de botão direito das pastas.
+- adiciona **"Abrir no Grimório"** no menu de botão direito das pastas.
 
 ### Nos dois sistemas
 
 O instalador também instala o servidor do **Python** (pylsp). Para as outras linguagens, abra a aba
-**LINGUAGENS** (`{ }` na barra lateral) e clique em INSTALAR. O comando roda no terminal integrado.
+**Linguagens** (`{ }` na barra lateral) e clique em Instalar. O comando roda no terminal integrado.
 
 Para executar programas, a linguagem precisa estar instalada no computador (Python, Node, gcc, JDK
-etc.). A aba LINGUAGENS mostra o que foi encontrado.
+etc.). A aba Linguagens mostra o que foi encontrado.
 
 ## Linha de comando
 
@@ -124,7 +124,3 @@ arasaka-daemon a.py b.ts       # abre arquivos
 
 Nos dois casos as configurações são mantidas.
 
----
-
-Arasaka é marca da CD PROJEKT RED, e a fonte cedge1 usa a licença FontStruct Non-Commercial. Este é
-um projeto pessoal de fã, sem fins comerciais.

@@ -1,5 +1,5 @@
 """
-ARASAKA DAEMON // IDE (janela principal).
+Grimório: IDE (janela principal).
 """
 from __future__ import annotations
 
@@ -12,8 +12,8 @@ import time
 from pathlib import Path
 
 from PySide6.QtCore import QDir, QFileSystemWatcher, QModelIndex, QSize, Qt, QTimer, QUrl
-from PySide6.QtGui import QAction, QColor, QDesktopServices, QFont, QIcon, QKeySequence
-from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QFileDialog, QFileSystemModel, QFormLayout,
+from PySide6.QtGui import QAction, QDesktopServices, QIcon, QKeySequence
+from PySide6.QtWidgets import (QApplication, QCheckBox, QFileDialog, QFileSystemModel, QFormLayout,
                                QFrame, QGridLayout, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QMainWindow,
                                QMenu, QMessageBox, QPushButton, QScrollArea, QSpinBox, QSplitter, QStackedWidget,
                                QTabWidget, QToolButton, QToolTip, QTreeView, QVBoxLayout, QWidget)
@@ -23,13 +23,13 @@ from . import fx
 from .editor import CodeEditor
 from .ide import IntelMixin
 from .intel import DebugPanel, LocationsPanel, ProfilerPanel, StructurePanel
-from .kit import (FONTS, CutFrame, HudHeader, button, label, load_fonts, logo_pixmap, spaced, stylesheet)
+from .kit import FONTS, Header, Panel, button, label, load_fonts, logo_pixmap, sized, stylesheet
 from .lsp import LspManager, from_uri, to_uri
 from .panels import (FindBar, IconProvider, OutputPanel, Picker, ProblemsPanel, SearchPanel, Terminal, lang_icon,
                      mono_font, walk_files)
 
 APP_ID = "arasaka-daemon"
-APP_NAME = "ARASAKA DAEMON"
+APP_NAME = "Grimório"
 VERSION = "2.0.0"
 ASSETS = Path(__file__).resolve().parent / "assets"
 
@@ -48,39 +48,38 @@ DEFAULTS = {"font_size": 13, "tab_size": 4, "auto_close": True, "autocomplete": 
             "templates": {}}
 
 EXTRA_QSS = """
-QMenuBar { background: #030304; border-bottom: 1px solid #1a0507; padding: 2px 6px; }
-QMenuBar::item { padding: 6px 12px; background: transparent; color: #8c8c96; }
-QMenuBar::item:selected { color: #ffffff; background: rgba(227,18,31,0.18); }
-QFrame#activity { background: #030304; border-right: 1px solid #1a0507; }
-QToolButton#act { background: transparent; border: none; border-left: 3px solid transparent; color: #55555e;
+QMenuBar { background: #0a2029; border-bottom: 1px solid #1d4753; padding: 2px 6px; }
+QMenuBar::item { padding: 6px 12px; background: transparent; color: #c0d3ce; }
+QMenuBar::item:selected { color: #fbf1df; background: rgba(217,184,255,0.18); }
+QFrame#activity { background: #0a2029; border-right: 1px solid #1d4753; }
+QToolButton#act { background: transparent; border: none; border-radius: 12px; margin: 2px 5px; color: #96b1b1;
   font-size: 20px; padding: 10px 0; }
-QToolButton#act:hover { color: #ffffff; }
-QToolButton#act:checked { color: #ffffff; border-left: 3px solid #e3121f; background: rgba(227,18,31,0.10); }
-QFrame#side { background: #050506; border-right: 1px solid #16161a; }
-QTreeView, QTreeWidget { background: #050506; border: none; outline: none; }
+QToolButton#act:hover { color: #fbf1df; background: #163a46; }
+QToolButton#act:checked { color: #fbf1df; background: rgba(217,184,255,0.18); }
+QFrame#side { background: #0c2630; border-right: 1px solid #163a46; }
+QTreeView, QTreeWidget { background: #0c2630; border: none; outline: none; }
 QTreeView::item, QTreeWidget::item { padding: 3px 2px; border: none; }
-QTreeView::item:hover, QTreeWidget::item:hover { background: rgba(227,18,31,0.10); }
-QTreeView::item:selected, QTreeWidget::item:selected { background: rgba(227,18,31,0.28); color: #ffffff; }
-QTabWidget::pane { border: none; background: #0a0a0c; }
-QTabBar { background: #050506; }
-QTabBar::tab { background: #050506; color: #8c8c96; padding: 8px 14px; border: none;
-  border-right: 1px solid #111114; border-top: 2px solid transparent; }
-QTabBar::tab:selected { background: #0a0a0c; color: #ffffff; border-top: 2px solid #e3121f; }
-QTabBar::tab:hover { color: #ffffff; }
+QTreeView::item:hover, QTreeWidget::item:hover { background: rgba(217,184,255,0.10); }
+QTreeView::item:selected, QTreeWidget::item:selected { background: rgba(217,184,255,0.28); color: #fbf1df; }
+QTabWidget::pane { border: none; background: #102f3a; }
+QTabBar { background: #0c2630; qproperty-drawBase: 0; }
+QTabBar::tab { background: #0c2630; color: #c0d3ce; padding: 8px 14px; border: none;
+  border-right: 1px solid #163a46; border-top: 2px solid transparent; }
+QTabBar::tab:selected { background: #102f3a; color: #fbf1df; border-top: 2px solid #d9b8ff; }
+QTabBar::tab:hover { color: #fbf1df; }
 QTabWidget#bottom QTabBar::tab { padding: 6px 14px; font-weight: 700; }
-QStatusBar { background: #8e0b14; color: #ffffff; }
-QStatusBar QLabel { color: #ffffff; padding: 0 10px; font-weight: 700; }
+QStatusBar { background: #0c2630; color: #fbf1df; }
+QStatusBar QLabel { color: #fbf1df; padding: 0 10px; font-weight: 700; }
 QStatusBar::item { border: none; }
-QSpinBox { background: #050506; border: 1px solid #2a2a31; padding: 6px 8px; }
 QPushButton::menu-indicator { image: none; width: 0; }
-QHeaderView { background: #050506; border: none; }
-QHeaderView::section { background: #070708; color: #8c8c96; border: none; border-right: 1px solid #16161a;
-  border-bottom: 1px solid #2a0a0d; padding: 4px 8px; font-weight: 700; }
-QTableWidget, QTableView { background: #050506; gridline-color: #16161a; border: 1px solid #16161a; }
-QTableCornerButton::section { background: #070708; border: none; }
-QListWidget { background: #050506; border: none; outline: none; }
+QHeaderView { background: #0c2630; border: none; }
+QHeaderView::section { background: #163a46; color: #c0d3ce; border: none; border-right: 1px solid #163a46;
+  border-bottom: 1px solid #1d4753; padding: 4px 8px; font-weight: 700; }
+QTableWidget, QTableView { background: #0c2630; gridline-color: #163a46; border: 1px solid #163a46; }
+QTableCornerButton::section { background: #163a46; border: none; }
+QListWidget { background: #0c2630; border: none; outline: none; }
 QListWidget::item { padding: 4px 6px; }
-QListWidget::item:selected { background: rgba(227,18,31,0.28); color: #ffffff; }
+QListWidget::item:selected { background: rgba(217,184,255,0.28); color: #fbf1df; }
 """
 
 
@@ -126,13 +125,11 @@ class WelcomePage(QScrollArea):
         top.addWidget(lg)
         col = QVBoxLayout()
         col.addStretch()
-        t = QLabel("ARASAKA")
-        t.setFont(QFont(FONTS["brand"], 40))
-        spaced(t, 10, 48, family=FONTS["brand"])
+        t = sized(QLabel(APP_NAME), 54, family=FONTS["brand"])
         col.addWidget(t)
-        col.addWidget(label("DAEMON  //  AMBIENTE DE DESENVOLVIMENTO", "red", 5, 14, True))
+        col.addWidget(label("Um lugar calmo para programar", "accent", 16, True))
         col.addWidget(label(f"v{VERSION}  ·  {len(languages.LANGS)} linguagens  ·  LSP  ·  terminal integrado",
-                            "muted", 1, 13))
+                            "muted", 15))
         col.addStretch()
         top.addLayout(col)
         top.addStretch()
@@ -140,41 +137,41 @@ class WelcomePage(QScrollArea):
         lay.addSpacing(10)
         row = QHBoxLayout()
         row.setSpacing(10)
-        row.addWidget(button("ABRIR PASTA", "primary", win.open_folder_dialog))
-        row.addWidget(button("ABRIR ARQUIVO", None, win.open_file_dialog))
-        row.addWidget(button("NOVO ARQUIVO", None, win.new_file))
-        row.addWidget(button("LINGUAGENS", "ghost", win.show_languages))
+        row.addWidget(button("Abrir pasta", "primary", win.open_folder_dialog))
+        row.addWidget(button("Abrir arquivo", None, win.open_file_dialog))
+        row.addWidget(button("Novo arquivo", None, win.new_file))
+        row.addWidget(button("Linguagens", "ghost", win.show_languages))
         row.addStretch()
         lay.addLayout(row)
         cols = QHBoxLayout()
         cols.setSpacing(16)
-        rec = CutFrame(cut=12)
+        rec = Panel(radius=14)
         rl = QVBoxLayout(rec)
         rl.setContentsMargins(20, 16, 20, 16)
-        rl.addWidget(label("PROJETOS RECENTES", "section", 3))
+        rl.addWidget(label("Projetos recentes", "section"))
         self.recent_box = QVBoxLayout()
         rl.addLayout(self.recent_box)
         rl.addStretch()
         cols.addWidget(rec, 1)
-        keys = CutFrame(cut=12)
+        keys = Panel(radius=14)
         kl = QGridLayout(keys)
         kl.setContentsMargins(20, 16, 20, 16)
-        kl.addWidget(label("ATALHOS", "section", 3), 0, 0, 1, 2)
-        shortcuts = [("Shift Shift", "Search Everywhere"), ("Alt+Enter", "acoes de contexto / intencoes"),
+        kl.addWidget(label("Atalhos", "section"), 0, 0, 1, 2)
+        shortcuts = [("Shift Shift", "buscar em tudo"), ("Alt+Enter", "ações de contexto / intenções"),
                      ("Ctrl+P", "abrir arquivo do projeto"), ("Ctrl+Shift+P", "paleta de comandos"),
-                     ("F5 / Shift+F9", "executar / depurar"), ("Ctrl+Espaco", "autocompletar"),
-                     ("F12 / Ctrl+clique", "ir para definicao"), ("Shift+F12", "encontrar usos"),
-                     ("Ctrl+Alt+H", "hierarquia de chamadas"), ("F2", "renomear simbolo"),
-                     ("Ctrl+Alt+M / V / C", "extrair metodo / variavel / constante"),
+                     ("F5 / Shift+F9", "executar / depurar"), ("Ctrl+Espaço", "autocompletar"),
+                     ("F12 / Ctrl+clique", "ir para definição"), ("Shift+F12", "encontrar usos"),
+                     ("Ctrl+Alt+H", "hierarquia de chamadas"), ("F2", "renomear símbolo"),
+                     ("Ctrl+Alt+M / V / C", "extrair método / variável / constante"),
                      ("Ctrl+F6", "alterar assinatura"), ("Ctrl+F12", "estrutura do arquivo"),
-                     ("Ctrl+Shift+T", "ir para o teste"), ("Alt+Shift+H", "historico local"),
-                     ("Alt+Esq / Dir", "voltar / avancar"), ("Tab", "expandir live template"),
+                     ("Ctrl+Shift+T", "ir para o teste"), ("Alt+Shift+H", "histórico local"),
+                     ("Alt+Esq / Dir", "voltar / avançar"), ("Tab", "expandir modelo de código"),
                      ("Ctrl+`", "terminal")]
         for i, (k, d) in enumerate(shortcuts, 1):
-            kk = label(k, "red", 1, 13, True)
+            kk = label(k, "accent", 15, True)
             kk.setFont(mono_font(13))
             kl.addWidget(kk, i, 0)
-            kl.addWidget(label(d, "muted", 0.5, 13), i, 1)
+            kl.addWidget(label(d, "muted", 15), i, 1)
         cols.addWidget(keys, 1)
         lay.addLayout(cols)
         lay.addStretch()
@@ -189,7 +186,7 @@ class WelcomePage(QScrollArea):
                 it.widget().deleteLater()
         rec = [r for r in self.win.settings.get("recent", []) if Path(r).is_dir()][:8]
         if not rec:
-            self.recent_box.addWidget(label("nenhum ainda", "dim", 0.5))
+            self.recent_box.addWidget(label("nenhum ainda", "dim"))
         for r in rec:
             b = button(f"{Path(r).name}   ·   {r}", "ghost", lambda p=r: self.win.open_folder(Path(p)))
             b.setStyleSheet("text-align: left;")
@@ -218,53 +215,52 @@ class LanguagesPage(QScrollArea):
                 w.deleteLater()
             elif it.layout():
                 QWidget().setLayout(it.layout())
-        self.lay.addWidget(HudHeader("LINGUAGENS", "Runtimes e servidores de linguagem (LSP) instalados",
-                                     "DAEMON://LANG"))
+        self.lay.addWidget(Header("Linguagens", "Runtimes e servidores de linguagem (LSP) instalados"))
         row = QHBoxLayout()
-        row.addWidget(label("Os botoes INSTALAR executam o comando no TERMINAL integrado. O LSP traz autocompletar, "
-                            "erros em tempo real, documentacao e ir para definicao.", "muted", 0.3, wrap=True), 1)
-        row.addWidget(button("REVERIFICAR", "ghost", self.build))
+        row.addWidget(label("Os botões Instalar executam o comando no terminal integrado. O LSP traz autocompletar, "
+                            "erros em tempo real, documentação e ir para definição.", "muted", wrap=True), 1)
+        row.addWidget(button("Verificar de novo", "ghost", self.build))
         self.lay.addLayout(row)
         grid = QGridLayout()
         grid.setHorizontalSpacing(14)
         grid.setVerticalSpacing(6)
-        for c, h in enumerate(["", "LINGUAGEM", "EXECUCAO", "LSP (INTELIGENCIA)", "EXTENSOES"]):
-            grid.addWidget(label(h, "section", 2, 12), 0, c)
+        for c, h in enumerate(["", "Linguagem", "Execução", "LSP (inteligência)", "Extensões"]):
+            grid.addWidget(label(h, "section", 14), 0, c)
         for r, lang in enumerate(languages.LANGS, 1):
             ic = QLabel()
             ic.setPixmap(lang_icon(lang).pixmap(28, 28))
             grid.addWidget(ic, r, 0)
-            grid.addWidget(label(lang.name.upper(), None, 1.5, 13, True), r, 1)
+            grid.addWidget(label(lang.name, None, 15, True), r, 1)
             # runtime
             if lang.runtime:
                 found = lang.runtime_found()
                 if found:
-                    grid.addWidget(label("■ " + Path(found).name, "muted", 0.5, 12), r, 2)
+                    grid.addWidget(label("■ " + Path(found).name, "muted", 14), r, 2)
                 elif lang.runtime_install:
-                    b = button("INSTALAR", None, lambda c=lang.runtime_install: self.win.install(c),
+                    b = button("Instalar", None, lambda c=lang.runtime_install: self.win.install(c),
                                lang.runtime_install)
                     grid.addWidget(b, r, 2)
                 else:
-                    grid.addWidget(label("nao encontrado", "dim", 0.5, 12), r, 2)
+                    grid.addWidget(label("não encontrado", "dim", 14), r, 2)
             else:
-                grid.addWidget(label("—", "dim", 0, 12), r, 2)
+                grid.addWidget(label("—", "dim", 14), r, 2)
             # lsp
             if lang.servers:
                 srv, cmd = lang.server()
                 if srv:
-                    grid.addWidget(label("■ " + (srv.name or cmd[0]), "muted", 0.5, 12), r, 3)
+                    grid.addWidget(label("■ " + (srv.name or cmd[0]), "muted", 14), r, 3)
                 else:
                     s0 = lang.servers[0]
                     if s0.install.startswith("http") or " " not in s0.install:
-                        b = button("COMO INSTALAR", "ghost", lambda u=s0.install: QDesktopServices.openUrl(
+                        b = button("Como instalar", "ghost", lambda u=s0.install: QDesktopServices.openUrl(
                             QUrl(u.split()[-1])) if u.startswith("http") else self.win.toast(u), s0.install)
                     else:
-                        b = button("INSTALAR " + (s0.name or s0.cmd[0]).upper(), None,
+                        b = button("Instalar " + (s0.name or s0.cmd[0]), None,
                                    lambda c=s0.install: self.win.install(c), s0.install)
                     grid.addWidget(b, r, 3)
             else:
-                grid.addWidget(label("so realce de sintaxe", "dim", 0.5, 12), r, 3)
-            grid.addWidget(label(" ".join(lang.exts[:5]), "dim", 0.3, 12), r, 4)
+                grid.addWidget(label("só realce de sintaxe", "dim", 14), r, 3)
+            grid.addWidget(label(" ".join(lang.exts[:5]), "dim", 14), r, 4)
         self.lay.addLayout(grid)
         self.lay.addStretch()
 
@@ -281,8 +277,8 @@ class SettingsPage(QScrollArea):
         lay = QVBoxLayout(inner)
         lay.setContentsMargins(40, 26, 40, 26)
         lay.setSpacing(12)
-        lay.addWidget(HudHeader("CONFIGURACOES", "Editor, execucao e servidores de linguagem", f"BUILD://{VERSION}"))
-        box = CutFrame(cut=12)
+        lay.addWidget(Header("Configurações", "Editor, execução e servidores de linguagem", f"versão {VERSION}"))
+        box = Panel(radius=14)
         form = QFormLayout(box)
         form.setContentsMargins(22, 18, 22, 18)
         form.setSpacing(12)
@@ -290,30 +286,30 @@ class SettingsPage(QScrollArea):
         fs.setRange(8, 32)
         fs.setValue(int(s["font_size"]))
         fs.valueChanged.connect(lambda v: self._set("font_size", v, True))
-        form.addRow(label("TAMANHO DA FONTE", "muted", 2, bold=True), fs)
+        form.addRow(label("Tamanho da fonte", "muted", bold=True), fs)
         ts = QSpinBox()
         ts.setRange(2, 8)
         ts.setValue(int(s["tab_size"]))
         ts.valueChanged.connect(lambda v: self._set("tab_size", v))
-        form.addRow(label("TAB (ESPACOS)", "muted", 2, bold=True), ts)
+        form.addRow(label("Tab (espaços)", "muted", bold=True), ts)
         for key, text in [("autocomplete", "Autocompletar enquanto digita"),
                           ("auto_close", "Fechar parenteses, colchetes e aspas automaticamente"),
-                          ("trim_whitespace", "Remover espacos no fim das linhas ao salvar"),
+                          ("trim_whitespace", "Remover espaços no fim das linhas ao salvar"),
                           ("final_newline", "Garantir linha em branco no fim do arquivo"),
                           ("autosave", "Salvar automaticamente ao trocar de aba / janela"),
                           ("lsp", "Ativar servidores de linguagem (LSP)"),
-                          ("inlay_hints", "Inlay hints: tipos inferidos e nomes de parametros no meio da linha"),
-                          ("usage_counts", "Contadores de uso ao lado de funcoes e classes"),
-                          ("flow_analysis", "Analise de fluxo de dados propria (Python): None, codigo morto, recursos"),
+                          ("inlay_hints", "Inlay hints: tipos inferidos e nomes de parâmetros no meio da linha"),
+                          ("usage_counts", "Contadores de uso ao lado de funções e classes"),
+                          ("flow_analysis", "Análise de fluxo de dados própria (Python): None, código morto, recursos"),
                           ("git_gutter", "Marcadores do git e blame na lateral")]:
             cb = QCheckBox(text)
             cb.setChecked(bool(s[key]))
             cb.toggled.connect(lambda v, k=key: self._set(k, v))
             form.addRow("", cb)
         lay.addWidget(box)
-        lay.addWidget(label("COMANDOS DE EXECUCAO (F5)", "section", 3))
-        lay.addWidget(label("Variaveis: {file} {dir} {stem} {root}. Deixe vazio para usar o padrao.", "dim", 0.3))
-        rb = CutFrame(cut=12)
+        lay.addWidget(label("Comandos de execução (F5)", "section"))
+        lay.addWidget(label("Variáveis: {file} {dir} {stem} {root}. Deixe vazio para usar o padrão.", "dim"))
+        rb = Panel(radius=14)
         rf = QFormLayout(rb)
         rf.setContentsMargins(22, 18, 22, 18)
         rf.setSpacing(8)
@@ -324,7 +320,7 @@ class SettingsPage(QScrollArea):
             e.setPlaceholderText(lang.run_command())
             e.setFont(mono_font(12))
             e.editingFinished.connect(lambda le=e, lid=lang.id: self._run(lid, le.text()))
-            rf.addRow(label(lang.name.upper(), "muted", 1.5, 12, True), e)
+            rf.addRow(label(lang.name, "muted", 14, True), e)
         lay.addWidget(rb)
         lay.addStretch()
         self.setWidget(inner)
@@ -401,7 +397,7 @@ class MainWindow(IntelMixin, QMainWindow):
         cfg = QToolButton()
         cfg.setObjectName("act")
         cfg.setText("⚙")
-        cfg.setToolTip("Configuracoes (Ctrl+,)")
+        cfg.setToolTip("Configurações (Ctrl+,)")
         cfg.setFixedSize(52, 48)
         cfg.clicked.connect(self.show_settings)
         al.addWidget(cfg)
@@ -419,7 +415,7 @@ class MainWindow(IntelMixin, QMainWindow):
         el.setSpacing(4)
         eh = QHBoxLayout()
         eh.setContentsMargins(12, 0, 6, 0)
-        self.exp_title = label("EXPLORADOR", "section", 3)
+        self.exp_title = label("Explorador", "section")
         eh.addWidget(self.exp_title, 1)
         for glyph, tip, fn in [("+", "Novo arquivo", lambda: self.new_in_tree(False)),
                                ("▣", "Nova pasta", lambda: self.new_in_tree(True)),
@@ -446,8 +442,8 @@ class MainWindow(IntelMixin, QMainWindow):
         self.tree.customContextMenuRequested.connect(self.tree_menu)
         self.no_folder = QWidget()
         nl = QVBoxLayout(self.no_folder)
-        nl.addWidget(label("Nenhuma pasta aberta.", "muted", 0.5))
-        nl.addWidget(button("ABRIR PASTA", "primary", self.open_folder_dialog))
+        nl.addWidget(label("Nenhuma pasta aberta.", "muted"))
+        nl.addWidget(button("Abrir pasta", "primary", self.open_folder_dialog))
         nl.addStretch()
         el.addWidget(self.no_folder)
         el.addWidget(self.tree, 1)
@@ -495,7 +491,7 @@ class MainWindow(IntelMixin, QMainWindow):
         self.stdin.setPlaceholderText("entrada do programa (stdin) + Enter")
         self.stdin.returnPressed.connect(lambda: (self.output.write_input(self.stdin.text()), self.stdin.clear()))
         orow.addWidget(self.stdin, 1)
-        orow.addWidget(button("■ PARAR", "ghost", self.output.stop))
+        orow.addWidget(button("■ Parar", "ghost", self.output.stop))
         ol.addLayout(orow)
         self.problems = ProblemsPanel()
         self.problems.open_location.connect(self.open_location)
@@ -509,13 +505,13 @@ class MainWindow(IntelMixin, QMainWindow):
             lambda ws: self.debug and self.debug.send({"cmd": "watches", "list": ws}))
         self.profiler = ProfilerPanel()
         self.profiler.open_location.connect(self.open_location)
-        self.bottom.addTab(self.terminal, "TERMINAL")
-        self.bottom.addTab(out_wrap, "SAIDA")
-        self.bottom.addTab(self.problems, "PROBLEMAS")
+        self.bottom.addTab(self.terminal, "Terminal")
+        self.bottom.addTab(out_wrap, "Saída")
+        self.bottom.addTab(self.problems, "Problemas")
         self.bottom.addTab(self.lsplog, "LSP")
-        self.bottom.addTab(self.refs, "REFERENCIAS")
-        self.bottom.addTab(self.debug_panel, "DEPURAR")
-        self.bottom.addTab(self.profiler, "PROFILER")
+        self.bottom.addTab(self.refs, "Referências")
+        self.bottom.addTab(self.debug_panel, "Depurar")
+        self.bottom.addTab(self.profiler, "Desempenho")
         self.vsplit.addWidget(self.bottom)
         self.vsplit.setStretchFactor(0, 4)
         self.vsplit.setStretchFactor(1, 1)
@@ -535,8 +531,8 @@ class MainWindow(IntelMixin, QMainWindow):
         self.st_enc = QLabel("")
         self.st_lang = QPushButton("")
         self.st_lang.setFlat(True)
-        self.st_lang.setStyleSheet("QPushButton { color: #ffffff; border: none; padding: 0 10px; font-weight: 700;"
-                                   " background: transparent; } QPushButton:hover { background: rgba(0,0,0,0.25); }")
+        self.st_lang.setStyleSheet("QPushButton { color: #fbf1df; border: none; padding: 0 10px; font-weight: 700;"
+                                   " background: transparent; } QPushButton:hover { background: #1d4753; }")
         self.st_lang.clicked.connect(self.pick_language)
         self.st_lsp = QLabel("")
         sb.addWidget(self.st_branch)
@@ -547,13 +543,13 @@ class MainWindow(IntelMixin, QMainWindow):
         self.watcher = QFileSystemWatcher(self)
         self.watcher.fileChanged.connect(self.file_changed_on_disk)
         self.lsp.diagnostics.connect(self.on_diagnostics)
-        self.lsp.log.connect(lambda t: self.lsplog.append_color(t + "\n", "#8c8c96"))
+        self.lsp.log.connect(lambda t: self.lsplog.append_color(t + "\n", "#c0d3ce"))
         self.lsp.status.connect(self.on_lsp_status)
 
         self.setup_intel()
         self.build_menus()
         self.welcome = WelcomePage(self)
-        self.tabs.addTab(self.welcome, QIcon(logo_pixmap(16)), "BEM-VINDO")
+        self.tabs.addTab(self.welcome, QIcon(logo_pixmap(16)), "Bem-vindo")
         self.activity("explorer")
         self.restore_session(open_paths)
 
@@ -572,7 +568,7 @@ class MainWindow(IntelMixin, QMainWindow):
             self.actions_list.append(a)
             return a
 
-        m = mb.addMenu("ARQUIVO")
+        m = mb.addMenu("Arquivo")
         add(m, "Novo arquivo", self.new_file, "Ctrl+N")
         add(m, "Abrir arquivo...", self.open_file_dialog, "Ctrl+O")
         add(m, "Abrir pasta...", self.open_folder_dialog, "Ctrl+Shift+O")
@@ -586,16 +582,16 @@ class MainWindow(IntelMixin, QMainWindow):
         add(m, "Fechar aba", lambda: self.close_tab(self.tabs.currentIndex()), "Ctrl+W")
         add(m, "Fechar pasta", self.close_folder)
         add(m, "Sair", self.close, "Ctrl+Q")
-        m = mb.addMenu("EDITAR")
+        m = mb.addMenu("Editar")
         add(m, "Buscar", lambda: self.findbar.open(False), "Ctrl+F")
         add(m, "Substituir", lambda: self.findbar.open(True), "Ctrl+H")
         add(m, "Buscar nos arquivos", lambda: self.activity("search", force=True), "Ctrl+Shift+F")
         m.addSeparator()
         add(m, "Ir para linha...", self.goto_line, "Ctrl+G")
-        add(m, "Ir para definicao", self.goto_definition, "F12")
+        add(m, "Ir para definição", self.goto_definition, "F12")
         add(m, "Formatar documento", self.format_document, "Shift+Alt+F")
         self.intel_menus(add, mb)
-        m = mb.addMenu("VER")
+        m = mb.addMenu("Ver")
         add(m, "Paleta de comandos", self.command_palette, "Ctrl+Shift+P")
         add(m, "Abrir arquivo do projeto", self.quick_open, "Ctrl+P")
         add(m, "Explorador", lambda: self.activity("explorer", force=True), "Ctrl+Shift+E")
@@ -609,19 +605,18 @@ class MainWindow(IntelMixin, QMainWindow):
         add(m, "Linguagens", self.show_languages)
         add(m, "Configuracoes", self.show_settings, "Ctrl+,")
         self.intel_view_menu(add, m)
-        m = mb.addMenu("EXECUTAR")
+        m = mb.addMenu("Executar")
         add(m, "Executar arquivo", self.run_current, "F5")
         add(m, "Executar no terminal", lambda: self.run_current(in_terminal=True), "Ctrl+F5")
         add(m, "Parar", self.output.stop, "Shift+F5")
         self.intel_run_menu(add, m)
         m.addSeparator()
         add(m, "Reiniciar servidores de linguagem", self.restart_lsp)
-        m = mb.addMenu("AJUDA")
+        m = mb.addMenu("Ajuda")
         add(m, "Bem-vindo", self.show_welcome)
-        add(m, "Sobre", lambda: QMessageBox.about(self, APP_NAME, f"{APP_NAME} v{VERSION}\n\nIDE com tema Arasaka "
+        add(m, "Sobre", lambda: QMessageBox.about(self, APP_NAME, f"{APP_NAME} v{VERSION}\n\nIDE "
                                                   "para Linux e Windows. Realce para "
-                                                  f"{len(languages.LANGS)} linguagens e LSP.\n\nArasaka e marca da "
-                                                  "CD PROJEKT RED; projeto pessoal de fa."))
+                                                  f"{len(languages.LANGS)} linguagens e LSP."))
 
     def fill_recent(self):
         self.recent_menu.clear()
@@ -690,15 +685,15 @@ class MainWindow(IntelMixin, QMainWindow):
         return w
 
     def show_languages(self):
-        w = self.page_tab("lang_page", LanguagesPage, "LINGUAGENS")
+        w = self.page_tab("lang_page", LanguagesPage, "Linguagens")
         w.build()
 
     def show_settings(self):
-        self.page_tab("settings_page", SettingsPage, "CONFIGURACOES")
+        self.page_tab("settings_page", SettingsPage, "Configurações")
 
     def show_welcome(self):
         if self.tabs.indexOf(self.welcome) < 0:
-            self.tabs.addTab(self.welcome, QIcon(logo_pixmap(16)), "BEM-VINDO")
+            self.tabs.addTab(self.welcome, QIcon(logo_pixmap(16)), "Bem-vindo")
         self.welcome.refresh()
         self.tabs.setCurrentWidget(self.welcome)
 
@@ -724,7 +719,7 @@ class MainWindow(IntelMixin, QMainWindow):
         self.tree.setRootIndex(self.fsmodel.index(str(path)))
         self.no_folder.hide()
         self.tree.show()
-        self.exp_title.setText(path.name.upper())
+        self.exp_title.setText(path.name)
         self.search.root = path
         rec = [str(path)] + [r for r in self.settings.get("recent", []) if r != str(path)]
         self.settings["recent"] = rec[:12]
@@ -739,7 +734,7 @@ class MainWindow(IntelMixin, QMainWindow):
         self.root = None
         self.tree.hide()
         self.no_folder.show()
-        self.exp_title.setText("EXPLORADOR")
+        self.exp_title.setText("Explorador")
         self.setWindowTitle(APP_NAME)
 
     def refresh_tree(self):
@@ -794,8 +789,8 @@ class MainWindow(IntelMixin, QMainWindow):
         m.addSeparator()
         m.addAction("Renomear", lambda: self.rename(p))
         if p.is_file():
-            m.addAction("Exclusao segura (procura referencias)...", lambda: self.safe_delete_file(p))
-            m.addAction("Historico local", lambda: (self.open_file(p), self.file_history()))
+            m.addAction("Exclusão segura (procura referências)...", lambda: self.safe_delete_file(p))
+            m.addAction("Histórico local", lambda: (self.open_file(p), self.file_history()))
         m.addAction("Excluir (lixeira)", lambda: self.delete_path(p))
         m.addSeparator()
         m.addAction("Copiar caminho", lambda: QApplication.clipboard().setText(str(p)))
@@ -848,11 +843,11 @@ class MainWindow(IntelMixin, QMainWindow):
             return None
         try:
             if path.stat().st_size > 20_000_000:
-                QMessageBox.warning(self, "Arquivo grande", "Arquivo maior que 20 MB: abrir nao e suportado.")
+                QMessageBox.warning(self, "Arquivo grande", "Arquivo maior que 20 MB: abrir não e suportado.")
                 return None
             with open(path, "rb") as f:
                 if b"\0" in f.read(8000):
-                    QMessageBox.information(self, "Binario", f"{path.name} parece ser um arquivo binario.")
+                    QMessageBox.information(self, "Binario", f"{path.name} parece ser um arquivo binário.")
                     return None
             ed = CodeEditor(path, self.settings)
         except OSError as e:
@@ -937,7 +932,7 @@ class MainWindow(IntelMixin, QMainWindow):
             return
         if isinstance(w, CodeEditor):
             if w.document().isModified():
-                r = QMessageBox.question(self, "Salvar?", f"Salvar alteracoes em {w.title()}?",
+                r = QMessageBox.question(self, "Salvar?", f"Salvar alterações em {w.title()}?",
                                          QMessageBox.Save | QMessageBox.Discard | QMessageBox.Cancel)
                 if r == QMessageBox.Cancel or (r == QMessageBox.Save and not self.save_editor(w)):
                     return
@@ -967,7 +962,7 @@ class MainWindow(IntelMixin, QMainWindow):
                     self.lsp_change(ed)
                     self.toast(f"recarregado: {ed.path.name}")
                 else:
-                    self.toast(f"{ed.path.name} mudou no disco (voce tem alteracoes nao salvas)")
+                    self.toast(f"{ed.path.name} mudou no disco (você tem alterações não salvas)")
         if Path(path).exists() and path not in self.watcher.files():
             self.watcher.addPath(path)
 
@@ -1025,7 +1020,7 @@ class MainWindow(IntelMixin, QMainWindow):
         ln, col = ed.line_col()
         sel = len(ed.textCursor().selectedText())
         self.st_pos.setText(f"Ln {ln + 1}, Col {col + 1}" + (f"  ({sel} sel.)" if sel else ""))
-        self.st_indent.setText("Tabs" if ed.indent_unit == "\t" else f"Espacos: {len(ed.indent_unit)}")
+        self.st_indent.setText("Tabs" if ed.indent_unit == "\t" else f"Espaços: {len(ed.indent_unit)}")
         self.st_enc.setText(f"{ed.encoding.upper().replace('-SIG', ' BOM')}  {'CRLF' if ed.newline == chr(13) + chr(10) else 'LF'}")
         self.st_lang.setText(ed.lang.name)
         st = self.lsp_state.get(ed.lang.id, "")
@@ -1105,14 +1100,14 @@ class MainWindow(IntelMixin, QMainWindow):
     def definition(self, ed: CodeEditor, ln: int, col: int):
         c = self.lsp_client(ed)
         if not c:
-            self.toast("Ir para definicao precisa de um servidor de linguagem (aba LINGUAGENS)")
+            self.toast("Ir para definição precisa de um servidor de linguagem (aba LINGUAGENS)")
             return
 
         def done(loc):
             if loc:
                 self.jump(loc[0], loc[1], loc[2])
             else:
-                self.toast("Definicao nao encontrada")
+                self.toast("Definição não encontrada")
         c.definition(ed.path, ln, col, done)
 
     def goto_definition(self):
@@ -1155,7 +1150,7 @@ class MainWindow(IntelMixin, QMainWindow):
         if venv and not self.settings["run_overrides"].get("python"):
             tmpl = re.sub(r"^\S+", lambda _m: f'"{venv}"', tmpl, count=1)
         if not tmpl:
-            return self.toast(f"Sem comando de execucao para {ed.lang.name} (configure em CONFIGURACOES)")
+            return self.toast(f"Sem comando de execução para {ed.lang.name} (configure em CONFIGURACOES)")
         f = ed.path
         cmd = (tmpl.replace("{file}", str(f)).replace("{dir}", str(f.parent)).replace("{stem}", f.stem)
                .replace("{root}", str(self.root or f.parent)))
@@ -1166,7 +1161,7 @@ class MainWindow(IntelMixin, QMainWindow):
             self.terminal.run(cmd)
             return
         self.show_bottom(1)
-        self.output.run(languages.shell_argv(cmd), cwd, f"{ed.lang.name.upper()}  //  {f.name}")
+        self.output.run(languages.shell_argv(cmd), cwd, f"{ed.lang.name}  ·  {f.name}")
         self.stdin.setFocus()
 
     # ------------------------------------------------------------ sessao
@@ -1194,8 +1189,8 @@ class MainWindow(IntelMixin, QMainWindow):
     def closeEvent(self, e):
         dirty = [ed for ed in self.editors() if ed.document().isModified()]
         if dirty:
-            r = QMessageBox.question(self, "Alteracoes nao salvas",
-                                     f"{len(dirty)} arquivo(s) com alteracoes. Salvar antes de sair?",
+            r = QMessageBox.question(self, "Alterações não salvas",
+                                     f"{len(dirty)} arquivo(s) com alterações. Salvar antes de sair?",
                                      QMessageBox.SaveAll | QMessageBox.Discard | QMessageBox.Cancel)
             if r == QMessageBox.Cancel:
                 e.ignore()
@@ -1231,8 +1226,8 @@ def main(argv: list[str] | None = None):
     app.setWindowIcon(QIcon(str(ASSETS / "arasaka-daemon.svg")))
     paths = [a for a in argv[1:] if not a.startswith("--")]
     win = MainWindow(paths)
-    # visual Cyberpunk (CRT, glitch, inicialização, barra de status); sem a tela de inicialização nas prévias
-    fx.install(win, name="ARASAKA DAEMON", icon=ASSETS / "arasaka-daemon.svg", boot=not any(a.startswith("--screenshot=") for a in argv))
+    # lanterna, água e abertura; sem a abertura nas prévias
+    fx.install(win, name=APP_NAME, icon=ASSETS / "arasaka-daemon.svg", boot=not any(a.startswith("--screenshot=") for a in argv))
     win.show()
     app.applicationStateChanged.connect(
         lambda st: st != Qt.ApplicationActive and win.settings["autosave"] and win.save_all(quiet=True))

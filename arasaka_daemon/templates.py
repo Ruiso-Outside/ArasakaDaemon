@@ -1,5 +1,5 @@
 """
-ARASAKA DAEMON // live templates (snippets dinamicos).
+Grimório: live templates (snippets dinamicos).
 
 Digite a abreviacao e aperte Tab. Campos: ${1:padrao}, $1, $0 (posicao final).
 Campos com o mesmo numero sao espelhados. Variaveis de contexto:
@@ -24,7 +24,7 @@ DEFAULT: dict[str, dict[str, str]] = {
         "fori": "for ${1:i} in range(${2:n}):\n    ${0:pass}",
         "enum": "for ${1:i}, ${2:item} in enumerate(${3:itens}):\n    ${0:pass}",
         "while": "while ${1:True}:\n    ${0:pass}",
-        "if": "if ${1:condicao}:\n    ${0:pass}",
+        "if": "if ${1:condição}:\n    ${0:pass}",
         "ifn": "if ${1:x} is None:\n    ${0:pass}",
         "try": "try:\n    ${1:pass}\nexcept ${2:Exception} as ${3:e}:\n    ${0:raise}",
         "with": "with open(${1:caminho}, encoding=\"utf-8\") as ${2:f}:\n    ${0:dados = $2.read()}",
@@ -34,8 +34,8 @@ DEFAULT: dict[str, dict[str, str]] = {
         "test": "def test_${1:caso}():\n    ${0:assert True}",
         "pr": "print(f\"$SELECTION${1:valor} = {$SELECTION${1}}\")$0",
         "log": "logging.getLogger(__name__).${1:info}(\"${2:mensagem}\")$0",
-        "imp": "import ${1:modulo}$0",
-        "fro": "from ${1:modulo} import ${2:nome}$0",
+        "imp": "import ${1:módulo}$0",
+        "fro": "from ${1:módulo} import ${2:nome}$0",
     },
     "javascript": {
         "fn": "function ${1:nome}(${2}) {\n  ${0}\n}",
@@ -43,10 +43,10 @@ DEFAULT: dict[str, dict[str, str]] = {
         "cl": "console.log(${1:$SELECTION$});$0",
         "for": "for (let ${1:i} = 0; $1 < ${2:arr}.length; $1++) {\n  ${0}\n}",
         "fof": "for (const ${1:item} of ${2:itens}) {\n  ${0}\n}",
-        "if": "if (${1:condicao}) {\n  ${0}\n}",
+        "if": "if (${1:condição}) {\n  ${0}\n}",
         "try": "try {\n  ${1}\n} catch (${2:err}) {\n  ${0:console.error($2);}\n}",
         "class": "class ${1:$CLASS$} {\n  constructor(${2}) {\n    ${0}\n  }\n}",
-        "imp": "import ${2:{ ${3:nome} \\}} from '${1:modulo}';$0",
+        "imp": "import ${2:{ ${3:nome} \\}} from '${1:módulo}';$0",
         "desc": "describe('${1:$STEM$}', () => {\n  it('${2:funciona}', () => {\n    ${0:expect(true).toBe(true);}\n  });\n});",
         "fetch": "const ${1:res} = await fetch(${2:url});\nconst ${3:dados} = await $1.json();$0",
     },
@@ -116,7 +116,7 @@ DEFAULT: dict[str, dict[str, str]] = {
     },
     "shellscript": {
         "sh": "#!/usr/bin/env bash\nset -euo pipefail\n\n${0}",
-        "if": "if [[ ${1:condicao} ]]; then\n  ${0}\nfi",
+        "if": "if [[ ${1:condição} ]]; then\n  ${0}\nfi",
         "for": "for ${1:f} in ${2:*}; do\n  ${0:echo \"\\$$1\"}\ndone",
         "fn": "${1:nome}() {\n  ${0}\n}",
     },
