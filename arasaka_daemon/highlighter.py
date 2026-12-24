@@ -1,5 +1,5 @@
 """
-ARASAKA DAEMON // realce de sintaxe.
+Código: realce de sintaxe.
 
 Um unico realcador generico, configurado pelo registro de linguagens.
 Regras simples (palavras-chave, tipos, numeros, funcoes) por regex e um
@@ -15,27 +15,27 @@ from PySide6.QtGui import QColor, QFont, QSyntaxHighlighter, QTextCharFormat
 from .languages import Language
 
 THEME = {
-    "text": "#d8d8de",
-    "keyword": "#ff2e40",
-    "type": "#ff9e64",
-    "builtin": "#8fc1c4",
-    "constant": "#ff6b9c",
-    "number": "#ffb86b",
-    "string": "#9fd8b0",
-    "escape": "#ffd08a",
-    "comment": "#5f5f6b",
-    "function": "#f4f4f8",
-    "decorator": "#c879ff",
-    "preproc": "#c879ff",
-    "variable": "#ffd08a",
-    "operator": "#ff5d6a",
-    "tag": "#ff2e40",
-    "attr": "#ffb347",
-    "heading": "#ff2e40",
-    "bold": "#f4f4f8",
-    "link": "#8fc1c4",
-    "code": "#9fd8b0",
-    "key": "#ff9e64",
+    "text": "#eee6d6",
+    "keyword": "#a3a6ff",
+    "type": "#f3b27a",
+    "builtin": "#8fd8d3",
+    "constant": "#ff9fb2",
+    "number": "#ffc46b",
+    "string": "#a9dfae",
+    "escape": "#ffe0a3",
+    "comment": "#7f9c9c",
+    "function": "#ffffff",
+    "decorator": "#f0a6d6",
+    "preproc": "#f0a6d6",
+    "variable": "#ffd98f",
+    "operator": "#9ec6cc",
+    "tag": "#a3a6ff",
+    "attr": "#ffc46b",
+    "heading": "#a3a6ff",
+    "bold": "#ffffff",
+    "link": "#a3a6ff",
+    "code": "#a9dfae",
+    "key": "#f3b27a",
 }
 
 

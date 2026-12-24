@@ -1,5 +1,5 @@
 ﻿# ============================================================
-#   ARASAKA DAEMON // instalador Windows
+#   Código: instalador Windows
 #   Uso:  clique duas vezes em install.bat
 #         (ou: powershell -ExecutionPolicy Bypass -File install.ps1 [-SemLsp] [-SemMenuContexto])
 # ============================================================
@@ -10,13 +10,13 @@ $Dir  = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Data = Join-Path $env:LOCALAPPDATA $App
 $Bin  = Join-Path $Data 'bin'
 
-function Step($t) { Write-Host ""; Write-Host "[$script:n] $t" -ForegroundColor Red; $script:n++ }
+function Step($t) { Write-Host ""; Write-Host "[$script:n] $t" -ForegroundColor Cyan; $script:n++ }
 function Ok($t)   { Write-Host "     ■ $t" -ForegroundColor Gray }
 function Warn($t) { Write-Host "     !! $t" -ForegroundColor Yellow }
 $script:n = 1
 
 Write-Host ""
-Write-Host "   A R A S A K A   D A E M O N" -ForegroundColor Red
+Write-Host "   Código" -ForegroundColor Cyan
 Write-Host "   IDE para Linux e Windows" -ForegroundColor DarkGray
 
 if (-not (Test-Path (Join-Path $Dir 'arasaka_daemon\app.py'))) { throw "Arquivos do app nao encontrados em $Dir" }
@@ -90,16 +90,21 @@ if (-not ($up -split ';' | Where-Object { $_ -eq $Bin })) {
 
 # atalhos
 $ws = New-Object -ComObject WScript.Shell
-$menu = Join-Path ([Environment]::GetFolderPath('Programs')) 'Arasaka Daemon.lnk'
-$desk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Arasaka Daemon.lnk'
+$menu = Join-Path ([Environment]::GetFolderPath('Programs')) 'Código (Central).lnk'
+$desk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Código (Central).lnk'
+foreach ($d in @('Programs', 'Desktop')) {   # o atalho de antes do nome novo
+    Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path ([Environment]::GetFolderPath($d)) 'Arasaka Daemon.lnk')
+}
 foreach ($lnk in @($menu, $desk)) {
-    $s = $ws.CreateShortcut($lnk)
+    $tmp = Join-Path (Split-Path -Parent $lnk) "$App.lnk"   # salva sem acento e renomeia: o WScript falha com acento em alguns idiomas
+    $s = $ws.CreateShortcut($tmp)
     $s.TargetPath = $pyw
     $s.Arguments = "`"$launch`""
     $s.WorkingDirectory = $env:USERPROFILE
     if (Test-Path $ico) { $s.IconLocation = $ico }
-    $s.Description = 'Arasaka Daemon - IDE'
+    $s.Description = 'Código - IDE'
     $s.Save()
+    Move-Item -Force $tmp $lnk
 }
 Ok "atalhos no Menu Iniciar e na Area de Trabalho"
 
@@ -108,14 +113,14 @@ if (-not $SemMenuContexto) {
     foreach ($key in @('HKCU:\Software\Classes\Directory\shell\ArasakaDaemon',
                        'HKCU:\Software\Classes\Directory\Background\shell\ArasakaDaemon')) {
         New-Item -Force -Path "$key\command" | Out-Null
-        Set-ItemProperty -Path $key -Name '(default)' -Value 'Abrir no Arasaka Daemon'
+        Set-ItemProperty -Path $key -Name '(default)' -Value 'Abrir no Código'
         if (Test-Path $ico) { Set-ItemProperty -Path $key -Name 'Icon' -Value $ico }
         Set-ItemProperty -Path "$key\command" -Name '(default)' -Value $cmdline
     }
-    Ok "menu de contexto 'Abrir no Arasaka Daemon' nas pastas"
+    Ok "menu de contexto 'Abrir no Código' nas pastas"
 }
 
 Write-Host ""
-Write-Host " ■ INSTALACAO CONCLUIDA" -ForegroundColor Red
-Write-Host "   Abra 'Arasaka Daemon' no Menu Iniciar. Na aba LINGUAGENS instale as outras linguagens."
+Write-Host " ■ Pronto" -ForegroundColor Cyan
+Write-Host "   Abra 'Código' no Menu Iniciar. Na aba LINGUAGENS instale as outras linguagens."
 Write-Host ""

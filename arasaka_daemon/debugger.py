@@ -1,5 +1,5 @@
 """
-ARASAKA DAEMON // depurador Python.
+Código: depurador Python.
 
 O programa roda com um "runner" (bdb, biblioteca padrao) que conversa com a
 IDE por um socket local (JSON por linha). stdin/stdout do programa continuam

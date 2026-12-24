@@ -1,5 +1,5 @@
 """
-ARASAKA DAEMON // recursos de IDE avancada (mixin da janela principal).
+Código: recursos de IDE avancada (mixin da janela principal).
 
   1. Inteligencia semantica: analise propria (AST) + LSP, inlay hints,
      contadores de uso, estrutura do arquivo.
@@ -131,40 +131,40 @@ class IntelMixin:
         self._snap_timer.setInterval(120_000)
         self._snap_timer.timeout.connect(lambda: self.snapshot_all("edicao"))
         self._snap_timer.start()
-        self.lsp.apply_edit.connect(lambda edit: self.apply_workspace_edit(edit, "acao do servidor"))
+        self.lsp.apply_edit.connect(lambda edit: self.apply_workspace_edit(edit, "ação do servidor"))
         self._shift = ShiftShift(self.search_everywhere)
         QApplication.instance().installEventFilter(self._shift)
 
     def intel_menus(self, add, mb):
         """Recebe a funcao add(menu, texto, slot, atalho) da janela."""
-        m = mb.addMenu("REFATORAR")
-        add(m, "Acoes de contexto / intencoes", self.intention_actions, "Alt+Return")
+        m = mb.addMenu("Refatorar")
+        add(m, "Ações de contexto / intenções", self.intention_actions, "Alt+Return")
         m.addSeparator()
-        add(m, "Renomear simbolo...", self.rename_symbol, "F2")
+        add(m, "Renomear símbolo...", self.rename_symbol, "F2")
         add(m, "Alterar assinatura...", self.change_signature, "Ctrl+F6")
-        add(m, "Extrair variavel...", self.extract_variable, "Ctrl+Alt+V")
+        add(m, "Extrair variável...", self.extract_variable, "Ctrl+Alt+V")
         add(m, "Extrair constante...", self.extract_constant, "Ctrl+Alt+C")
-        add(m, "Extrair metodo / funcao...", self.extract_method, "Ctrl+Alt+M")
-        add(m, "Exclusao segura do simbolo", self.safe_delete_symbol, "Alt+Delete")
+        add(m, "Extrair método / função...", self.extract_method, "Ctrl+Alt+M")
+        add(m, "Exclusão segura do símbolo", self.safe_delete_symbol, "Alt+Delete")
         m.addSeparator()
         add(m, "Organizar imports", lambda: self.run_code_action_kind("source.organizeImports"), "Ctrl+Alt+O")
-        m = mb.addMenu("NAVEGAR")
+        m = mb.addMenu("Navegar")
         add(m, "Search Everywhere (Shift Shift)", self.search_everywhere, "Ctrl+Shift+A")
         add(m, "Estrutura do arquivo", lambda: self.activity("structure", force=True), "Ctrl+F12")
         m.addSeparator()
-        add(m, "Encontrar usos (referencias)", self.find_usages, "Shift+F12")
-        add(m, "Ir para implementacao", self.goto_implementation, "Ctrl+Alt+B")
-        add(m, "Ir para definicao do tipo", self.goto_type_definition, "Ctrl+Shift+B")
+        add(m, "Encontrar usos (referências)", self.find_usages, "Shift+F12")
+        add(m, "Ir para implementação", self.goto_implementation, "Ctrl+Alt+B")
+        add(m, "Ir para definição do tipo", self.goto_type_definition, "Ctrl+Shift+B")
         add(m, "Hierarquia de chamadas", self.call_hierarchy, "Ctrl+Alt+H")
         add(m, "Hierarquia de tipos", self.type_hierarchy, "Ctrl+Alt+U")
-        add(m, "Ir para o teste / codigo", self.goto_test, "Ctrl+Shift+T")
+        add(m, "Ir para o teste / código", self.goto_test, "Ctrl+Shift+T")
         m.addSeparator()
         add(m, "Voltar", self.nav_go_back, "Alt+Left")
         add(m, "Avancar", self.nav_go_forward, "Alt+Right")
         m.addSeparator()
-        add(m, "Historico local do arquivo", self.file_history, "Alt+Shift+H")
-        add(m, "Historico local do projeto (inclui excluidos)", self.project_history)
-        m = mb.addMenu("GIT")
+        add(m, "Histórico local do arquivo", self.file_history, "Alt+Shift+H")
+        add(m, "Histórico local do projeto (inclui excluidos)", self.project_history)
+        m = mb.addMenu("Git")
         add(m, "Mostrar / ocultar blame", self.toggle_blame, "Ctrl+Alt+A")
         add(m, "Comparar com HEAD", self.diff_with_head, "Ctrl+Alt+D")
         add(m, "Reverter arquivo para HEAD", self.revert_to_head)
@@ -172,7 +172,7 @@ class IntelMixin:
         add(m, "Conflito: aceitar o atual (ours)", lambda: self.resolve_conflict("ours"))
         add(m, "Conflito: aceitar o recebido (theirs)", lambda: self.resolve_conflict("theirs"))
         add(m, "Conflito: aceitar os dois", lambda: self.resolve_conflict("both"))
-        add(m, "Proximo conflito", self.next_conflict, "Ctrl+Alt+N")
+        add(m, "Próximo conflito", self.next_conflict, "Ctrl+Alt+N")
         return m
 
     def intel_run_menu(self, add, m):
@@ -183,15 +183,15 @@ class IntelMixin:
         add(m, "Pular (step over)", lambda: self.debug_cmd({"cmd": "next"}), "F8")
         add(m, "Entrar (step into)", lambda: self.debug_cmd({"cmd": "step"}), "F7")
         add(m, "Sair (step out)", lambda: self.debug_cmd({"cmd": "out"}), "Shift+F8")
-        add(m, "Parar depuracao", lambda: self.debug_cmd({"cmd": "quit"}), "Ctrl+F2")
-        add(m, "Avaliar expressao...", self.evaluate_dialog, "Alt+F8")
+        add(m, "Parar depuração", lambda: self.debug_cmd({"cmd": "quit"}), "Ctrl+F2")
+        add(m, "Avaliar expressão...", self.evaluate_dialog, "Alt+F8")
         m.addSeparator()
-        add(m, "Executar com profiler (CPU e memoria)", self.run_profiler, "Ctrl+Alt+F5")
+        add(m, "Executar com profiler (CPU e memória)", self.run_profiler, "Ctrl+Alt+F5")
 
     def intel_view_menu(self, add, m):
         m.addSeparator()
-        for key, text in [("inlay_hints", "Inlay hints (tipos e parametros)"), ("usage_counts", "Contadores de uso"),
-                          ("flow_analysis", "Analise de fluxo de dados (Python)"), ("git_gutter", "Marcadores do git")]:
+        for key, text in [("inlay_hints", "Inlay hints (tipos e parâmetros)"), ("usage_counts", "Contadores de uso"),
+                          ("flow_analysis", "Análise de fluxo de dados (Python)"), ("git_gutter", "Marcadores do git")]:
             a = add(m, text, lambda k=key: self.toggle_setting(k))
             a.setCheckable(True)
             a.setChecked(bool(self.settings.get(key, True)))
@@ -234,11 +234,11 @@ class IntelMixin:
         self.schedule_intel(ed)
 
     def editor_menu(self, ed, m: QMenu, ln: int, col: int):
-        for text, fn, sc in [("Acoes de contexto...", self.intention_actions, "Alt+Enter"),
-                             ("Renomear simbolo...", self.rename_symbol, "F2"),
+        for text, fn, sc in [("Ações de contexto...", self.intention_actions, "Alt+Enter"),
+                             ("Renomear símbolo...", self.rename_symbol, "F2"),
                              ("Encontrar usos", self.find_usages, "Shift+F12"),
-                             ("Ir para definicao", self.goto_definition, "F12"),
-                             ("Ir para implementacao", self.goto_implementation, "Ctrl+Alt+B"),
+                             ("Ir para definição", self.goto_definition, "F12"),
+                             ("Ir para implementação", self.goto_implementation, "Ctrl+Alt+B"),
                              ("Hierarquia de chamadas", self.call_hierarchy, "Ctrl+Alt+H")]:
             a = m.addAction(f"{text}\t{sc}", fn)
         r = m.addMenu("Refatorar")
@@ -246,10 +246,10 @@ class IntelMixin:
         r.addAction("Extrair constante\tCtrl+Alt+C", self.extract_constant)
         r.addAction("Extrair metodo\tCtrl+Alt+M", self.extract_method)
         r.addAction("Alterar assinatura\tCtrl+F6", self.change_signature)
-        r.addAction("Exclusao segura\tAlt+Delete", self.safe_delete_symbol)
+        r.addAction("Exclusão segura\tAlt+Delete", self.safe_delete_symbol)
         m.addSeparator()
         m.addAction("Alternar breakpoint\tCtrl+F8", lambda: ed.toggle_breakpoint(ln))
-        m.addAction("Historico local\tAlt+Shift+H", self.file_history)
+        m.addAction("Histórico local\tAlt+Shift+H", self.file_history)
         m.addAction("Comparar com HEAD\tCtrl+Alt+D", self.diff_with_head)
         del a
 
@@ -326,7 +326,7 @@ class IntelMixin:
             c.did_change(ed.path, ed.toPlainText(), ed.version)
             c.document_symbols(ed.path, lambda s: show(s, "LSP"))
         else:
-            show(self.local_symbols(ed), "analise propria")
+            show(self.local_symbols(ed), "análise própria")
 
     @staticmethod
     def _prune_locals(syms: list[dict], in_func: bool = False) -> list[dict]:
@@ -450,7 +450,7 @@ class IntelMixin:
             if not ed.blame:
                 self.refresh_git(ed)
             if not ed.blame:
-                return self.toast("Arquivo fora de um repositorio git (ou ainda nao commitado)")
+                return self.toast("Arquivo fora de um repositório git (ou ainda não commitado)")
             ed.toggle_blame()
 
     def diff_with_head(self):
@@ -459,9 +459,9 @@ class IntelMixin:
             return
         head = tools.git_head_text(ed.path)
         if head is None:
-            return self.toast("Sem versao no HEAD (arquivo novo ou fora do git)")
+            return self.toast("Sem versão no HEAD (arquivo novo ou fora do git)")
         self.show_text_dialog(f"Diff com HEAD — {ed.path.name}",
-                              unified(head, ed.toPlainText(), "HEAD", "atual") or "(sem alteracoes)", diff=True)
+                              unified(head, ed.toPlainText(), "HEAD", "atual") or "(sem alterações)", diff=True)
 
     def revert_to_head(self):
         ed = self.editor()
@@ -469,9 +469,9 @@ class IntelMixin:
             return
         head = tools.git_head_text(ed.path)
         if head is None:
-            return self.toast("Sem versao no HEAD")
-        if QMessageBox.question(self, "Reverter", f"Descartar as alteracoes de {ed.path.name} desde o ultimo commit?"
-                                "\n(Fica uma foto no historico local.)") != QMessageBox.Yes:
+            return self.toast("Sem versão no HEAD")
+        if QMessageBox.question(self, "Reverter", f"Descartar as alterações de {ed.path.name} desde o último commit?"
+                                "\n(Fica uma foto no histórico local.)") != QMessageBox.Yes:
             return
         self.history.snapshot(ed.path, ed.toPlainText(), "antes de reverter para HEAD")
         self.replace_editor_text(ed, head)
@@ -491,9 +491,9 @@ class IntelMixin:
         for ln in text.splitlines(True):
             f = QTextCharFormat()
             if diff:
-                f.setForeground(QColor("#64c88c") if ln.startswith("+") and not ln.startswith("+++") else
-                                QColor("#ff5d6a") if ln.startswith("-") and not ln.startswith("---") else
-                                QColor("#7fd1ff") if ln.startswith("@@") else QColor("#c9c9cf"))
+                f.setForeground(QColor("#45c48a") if ln.startswith("+") and not ln.startswith("+++") else
+                                QColor("#ff7a7a") if ln.startswith("-") and not ln.startswith("---") else
+                                QColor("#a3a6ff") if ln.startswith("@@") else QColor("#a9aabd"))
             c.insertText(ln, f)
         v.moveCursor(QTextCursor.Start)
         lay.addWidget(v)
@@ -556,21 +556,21 @@ class IntelMixin:
     def file_history(self):
         ed = self.editor()
         if not ed or not ed.path:
-            return self.toast("Abra um arquivo salvo para ver o historico local")
-        self.snapshot(ed, "ao abrir o historico")
+            return self.toast("Abra um arquivo salvo para ver o histórico local")
+        self.snapshot(ed, "ao abrir o histórico")
         snaps = self.history.list(ed.path)
         HistoryDialog(self, self.history, [(ed.path, len(snaps), snaps[0]["time"] if snaps else 0)],
                       {str(ed.path): ed.toPlainText()}, self.restore_version,
-                      f"Historico local — {ed.path.name}").exec()
+                      f"Histórico local — {ed.path.name}").exec()
 
     def project_history(self):
-        self.snapshot_all("ao abrir o historico")
+        self.snapshot_all("ao abrir o histórico")
         files = self.history.all_files(self.root)
         if not files:
-            return self.toast("Historico local vazio")
+            return self.toast("Histórico local vazio")
         cur = {str(ed.path): ed.toPlainText() for ed in self.editors() if ed.path}
         HistoryDialog(self, self.history, files, cur, self.restore_version,
-                      "Historico local do projeto").exec()
+                      "Histórico local do projeto").exec()
 
     def restore_version(self, path: Path, text: str):
         ed = next((e for e in self.editors() if e.path and e.path.resolve() == path.resolve()), None)
@@ -579,7 +579,7 @@ class IntelMixin:
         if ed is not None:
             self.snapshot(ed, "antes de restaurar")
             self.replace_editor_text(ed, text)
-            self.toast(f"versao restaurada em {path.name} (Ctrl+Z desfaz; salve para gravar)")
+            self.toast(f"versão restaurada em {path.name} (Ctrl+Z desfaz; salve para gravar)")
             return
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
@@ -613,7 +613,7 @@ class IntelMixin:
 
     def _nav(self, src, dst):
         if not src:
-            return self.toast("sem historico de navegacao")
+            return self.toast("sem histórico de navegação")
         ed = self.editor()
         if ed and ed.path:
             ln, col = ed.line_col()
@@ -656,19 +656,19 @@ class IntelMixin:
         ed = self.editor()
         name, ln, col = self._word(ed)
         if not name:
-            return self.toast("Coloque o cursor sobre um simbolo")
+            return self.toast("Coloque o cursor sobre um símbolo")
         c = self.lsp_client(ed)
         if c and c.ready and c.has("referencesProvider"):
             c.did_change(ed.path, ed.toPlainText(), ed.version)
 
             def done(locs):
                 if locs:
-                    self.show_refs(f"USOS DE '{name}'  (LSP)", locs)
+                    self.show_refs(f"Usos de '{name}'  (LSP)", locs)
                 else:
-                    self.show_refs(f"USOS DE '{name}'  (busca textual)", self.text_usages(name))
+                    self.show_refs(f"Usos de '{name}'  (busca textual)", self.text_usages(name))
             c.references(ed.path, ln, col, done)
         else:
-            self.show_refs(f"USOS DE '{name}'  (busca textual)", self.text_usages(name))
+            self.show_refs(f"Usos de '{name}'  (busca textual)", self.text_usages(name))
 
     def text_usages(self, name: str, include_all_files=False) -> list[tuple]:
         """Ocorrencias da palavra inteira no projeto (codigo, strings, comentarios, configuracoes)."""
@@ -729,13 +729,13 @@ class IntelMixin:
             if len(locs) == 1:
                 self.jump(*locs[0])
             elif locs:
-                self.show_refs(f"IMPLEMENTACOES DE '{name}'  (indice)", locs)
+                self.show_refs(f"Implementações de '{name}'  (índice)", locs)
             else:
-                self.toast("Nenhuma implementacao encontrada")
-        self._locs_request("textDocument/implementation", "IMPLEMENTACOES", fb)
+                self.toast("Nenhuma implementação encontrada")
+        self._locs_request("textDocument/implementation", "Implementações", fb)
 
     def goto_type_definition(self):
-        self._locs_request("textDocument/typeDefinition", "DEFINICAO DO TIPO")
+        self._locs_request("textDocument/typeDefinition", "Definição do tipo")
 
     def goto_test(self):
         ed = self.editor()
@@ -763,9 +763,9 @@ class IntelMixin:
         ed = self.editor()
         name, ln, col = self._word(ed)
         if not name:
-            return self.toast("Coloque o cursor sobre uma funcao")
+            return self.toast("Coloque o cursor sobre uma função")
         c = self.lsp_client(ed)
-        title = f"{'CHAMADAS FEITAS POR' if outgoing else 'QUEM CHAMA'} '{name}'"
+        title = f"{'Chamadas feitas por' if outgoing else 'Quem chama'} '{name}'"
         flip = lambda: self.call_hierarchy(not outgoing)  # noqa: E731
         if c and c.ready and c.has("callHierarchyProvider"):
             c.did_change(ed.path, ed.toPlainText(), ed.version)
@@ -788,7 +788,7 @@ class IntelMixin:
             [{"name": name, "path": ed.path, "line": ln, "col": col}]
         root = {"text": name, "path": defs[0]["path"], "line": defs[0]["line"], "col": defs[0]["col"],
                 "payload": (name, defs[0]["path"], defs[0]["line"], 0)}
-        self._show_hier(title + "  (analise propria)", [root],
+        self._show_hier(title + "  (análise própria)", [root],
                         self._outgoing_text if outgoing else self._incoming_text, flip)
 
     def _show_hier(self, title, roots, expand, flip):
@@ -855,7 +855,7 @@ class IntelMixin:
         name, ln, col = self._word(ed)
         if not name:
             return self.toast("Coloque o cursor sobre uma classe / tipo")
-        title = f"{'SUBTIPOS' if sub else 'SUPERTIPOS'} DE '{name}'"
+        title = f"{'Subtipos' if sub else 'Supertipos'} DE '{name}'"
         flip = lambda: self.type_hierarchy(not sub)  # noqa: E731
         c = self.lsp_client(ed)
         if c and c.ready and c.has("typeHierarchyProvider"):
@@ -889,7 +889,7 @@ class IntelMixin:
                  "line": k["line"], "col": k["col"], "payload": (k["name"], depth + 1) if k.get("path") else None,
                  "depth": depth + 1} for k in kids])
         d0 = by_name.get(name, [{"path": ed.path, "line": ln, "col": col}])[0]
-        self._show_hier(title + "  (indice do projeto)", [{"text": name, "path": d0["path"], "line": d0["line"],
+        self._show_hier(title + "  (índice do projeto)", [{"text": name, "path": d0["path"], "line": d0["line"],
                                                            "col": d0["col"], "payload": (name, 0)}], expand_index,
                         flip)
 
@@ -932,13 +932,13 @@ class IntelMixin:
                     for a in self.actions_list if a.text()]
 
         settings_items = [
-            ("Tamanho da fonte", "font_size"), ("Tab (espacos)", "tab_size"),
+            ("Tamanho da fonte", "font_size"), ("Tab (espaços)", "tab_size"),
             ("Autocompletar enquanto digita", "autocomplete"), ("Fechar pares automaticamente", "auto_close"),
-            ("Remover espacos no fim ao salvar", "trim_whitespace"), ("Linha final no arquivo", "final_newline"),
+            ("Remover espaços no fim ao salvar", "trim_whitespace"), ("Linha final no arquivo", "final_newline"),
             ("Salvar automaticamente", "autosave"), ("Servidores de linguagem (LSP)", "lsp"),
             ("Inlay hints", "inlay_hints"), ("Contadores de uso", "usage_counts"),
-            ("Analise de fluxo (Python)", "flow_analysis"), ("Marcadores do git", "git_gutter"),
-            ("Comandos de execucao (F5)", "run_overrides"), ("Live templates", "templates")]
+            ("Análise de fluxo (Python)", "flow_analysis"), ("Marcadores do git", "git_gutter"),
+            ("Comandos de execução (F5)", "run_overrides"), ("Live templates", "templates")]
 
         def p_settings(q):
             out = []
@@ -946,7 +946,7 @@ class IntelMixin:
                 v = self.settings.get(key)
                 state = ("ligado" if v else "desligado") if isinstance(v, bool) else str(v)[:30] \
                     if not isinstance(v, dict) else "editar"
-                out.append((text, f"configuracao  ·  {state}", ("setting", key), None))
+                out.append((text, f"configuração  ·  {state}", ("setting", key), None))
             return out
 
         def async_syms(q, cb):
@@ -1052,13 +1052,13 @@ class IntelMixin:
         ed = self.editor()
         name, ln, col = self._word(ed)
         if not name:
-            return self.toast("Coloque o cursor sobre um simbolo")
-        new, ok = QInputDialog.getText(self, "Renomear simbolo", f"Novo nome para '{name}':", text=name)
+            return self.toast("Coloque o cursor sobre um símbolo")
+        new, ok = QInputDialog.getText(self, "Renomear símbolo", f"Novo nome para '{name}':", text=name)
         new = new.strip()
         if not ok or not new or new == name:
             return
         if not IDENT.fullmatch(new):
-            return self.toast("Nome invalido")
+            return self.toast("Nome inválido")
         c = self.lsp_client(ed)
         if c and c.ready and c.has("renameProvider"):
             c.did_change(ed.path, ed.toPlainText(), ed.version)
@@ -1067,11 +1067,11 @@ class IntelMixin:
                 if not edit:
                     return self.rename_textual(ed, name, new)
                 n, nf = self.apply_workspace_edit(edit, f"renomear {name}")
-                self.toast(f"'{name}' → '{new}': {n} ocorrencia(s) em {nf} arquivo(s)")
+                self.toast(f"'{name}' → '{new}': {n} ocorrência(s) em {nf} arquivo(s)")
 
             def prepared(res):
                 if res is None:
-                    return self.toast("Este simbolo nao pode ser renomeado aqui")
+                    return self.toast("Este símbolo não pode ser renomeado aqui")
                 c.rename(ed.path, ln, col, new, done)
             c.prepare_rename(ed.path, ln, col, prepared)
         else:
@@ -1085,9 +1085,9 @@ class IntelMixin:
         scope = "arquivo"
         if len(files) > 1:
             r = QMessageBox.question(self, "Renomear (sem servidor de linguagem)",
-                                     f"Sem LSP, a renomeacao e textual (palavra inteira).\n'{name}' aparece em "
+                                     f"Sem LSP, a renomeação é textual (palavra inteira).\n'{name}' aparece em "
                                      f"{len(hits)} lugar(es) de {len(files)} arquivo(s).\n\nSim: renomear no projeto "
-                                     "todo\nNao: so neste arquivo", QMessageBox.Yes | QMessageBox.No |
+                                     "todo\nNao: só neste arquivo", QMessageBox.Yes | QMessageBox.No |
                                      QMessageBox.Cancel)
             if r == QMessageBox.Cancel:
                 return
@@ -1100,7 +1100,7 @@ class IntelMixin:
                                           "end": {"line": ln, "character": col + len(name)}}, "newText": new})
         for f, edits in per.items():
             self.apply_text_edits(Path(f), edits, f"renomear {name}")
-        self.toast(f"'{name}' → '{new}': {sum(len(v) for v in per.values())} ocorrencia(s) (textual)")
+        self.toast(f"'{name}' → '{new}': {sum(len(v) for v in per.values())} ocorrência(s) (textual)")
 
     # ============================================================ intencoes (Alt+Enter)
     def intention_actions(self):
@@ -1123,9 +1123,9 @@ class IntelMixin:
         for a in self.builtin_intentions(ed, ln, here_diags):
             menu.addAction(a[0], a[1])
         if cur.hasSelection():
-            menu.addAction("Extrair variavel", self.extract_variable)
+            menu.addAction("Extrair variável", self.extract_variable)
             menu.addAction("Extrair constante", self.extract_constant)
-            menu.addAction("Extrair metodo / funcao", self.extract_method)
+            menu.addAction("Extrair método / função", self.extract_method)
         name = self._word(ed)[0]
         if name:
             menu.addAction(f"Renomear '{name}'", self.rename_symbol)
@@ -1135,7 +1135,7 @@ class IntelMixin:
                 menu.addAction("Alterar assinatura", self.change_signature)
         if ed.path:
             menu.addAction("Ir para o teste / criar teste", self.goto_test)
-        holder = menu.addAction("buscando acoes do servidor...")
+        holder = menu.addAction("buscando ações do servidor...")
         holder.setEnabled(False)
         c = self.lsp_client(ed)
         if c and c.ready and c.has("codeActionProvider"):
@@ -1160,7 +1160,7 @@ class IntelMixin:
                 menu.adjustSize()
             c.code_actions(ed.path, rng, here_diags, done)
         else:
-            holder.setText("(sem servidor de linguagem: so acoes da IDE)")
+            holder.setText("(sem servidor de linguagem: só ações da IDE)")
         r = ed.cursorRect()
         menu.exec(ed.viewport().mapToGlobal(r.bottomLeft()))
 
@@ -1202,7 +1202,7 @@ class IntelMixin:
             if acts:
                 self.run_code_action(acts[0])
             else:
-                self.toast("O servidor nao ofereceu essa acao")
+                self.toast("O servidor não ofereceu essa ação")
         c.code_actions(ed.path, full, [], done, only=[kind])
 
     def builtin_intentions(self, ed, ln: int, diags: list) -> list[tuple]:
@@ -1215,7 +1215,7 @@ class IntelMixin:
             if code == "none-compare":
                 out.append(("✚ Usar 'is None' / 'is not None'", lambda l=ln: self._fix_none_compare(ed, l)))
             elif code == "unreachable":
-                out.append(("✚ Remover codigo inalcancavel", lambda dd=d: self._delete_range(ed, dd["range"],
+                out.append(("✚ Remover código inalcançável", lambda dd=d: self._delete_range(ed, dd["range"],
                                                                                           whole=True)))
             elif code == "unused-variable":
                 m = re.search(r"'(\w+)'", msg)
@@ -1245,7 +1245,7 @@ class IntelMixin:
             if m and ln + 3 < len(lines):
                 tern = self._ternary_candidate(lines, ln)
                 if tern:
-                    out.append(("⟲ Converter if/else em expressao condicional", lambda r=tern: self._apply_lines(
+                    out.append(("⟲ Converter if/else em expressão condicional", lambda r=tern: self._apply_lines(
                         ed, r[0], r[1], r[2])))
         if ed.lang.id in ("javascript", "typescript"):
             m = re.match(r"^(\s*)for\s*\(\s*(?:let|var|const)\s+(\w+)\s*=\s*0\s*;\s*\2\s*<\s*([\w.]+)\.length\s*;", line)
@@ -1256,13 +1256,13 @@ class IntelMixin:
                 out.append(("⟲ Trocar 'var' por 'let'", lambda: self._apply_lines(ed, ln, ln, [re.sub(
                     r"\bvar\s+", "let ", line, count=1)])))
         if ed.lang.id in ("javascript", "typescript", "python") and re.search(r"(['\"]).*\+.*\1|\+\s*['\"]", line):
-            out.append(("⟲ Converter concatenacao em template string / f-string",
+            out.append(("⟲ Converter concatenação em template string / f-string",
                         lambda: self._to_template_string(ed, ln)))
         return out
 
     # ---------------------------------------------------- implementacao das intencoes
     def _apply_lines(self, ed, a: int, b: int, new_lines: list[str]):
-        self.snapshot(ed, "antes de intencao")
+        self.snapshot(ed, "antes de intenção")
         ca = ed.cursor_at(a, 0)
         cb = ed.cursor_at(b, 0)
         cb.movePosition(QTextCursor.EndOfBlock)
@@ -1365,7 +1365,7 @@ class IntelMixin:
             item = "item"
         body = [re.sub(rf"\b{re.escape(arr)}\[\s*{i}\s*\]", item, l) for l in lines[ln + 1:end + 1]]
         if any(re.search(rf"\b{i}\b", l) for l in body):
-            return self.toast(f"O indice '{i}' e usado no corpo: conversao nao e segura")
+            return self.toast(f"O índice '{i}' é usado no corpo: conversão não é segura")
         head = re.sub(r"for\s*\(.*\)\s*\{", f"for (const {item} of {arr}) {{", lines[ln])
         self._apply_lines(ed, ln, end, [head] + body)
 
@@ -1405,7 +1405,7 @@ class IntelMixin:
         attrs, end, ind = self._class_attrs(ed, ln)
         lines = ed.toPlainText().split("\n")
         if any(re.match(r"^\s*def\s+__init__", l) for l in lines[ln:end + 1]):
-            return self.toast("A classe ja tem __init__")
+            return self.toast("A classe já tem __init__")
         u = ed.indent_unit
         new = [f"{ind}def __init__(self{''.join(', ' + a.lstrip('_') for a in attrs)}):"]
         new += [f"{ind}{u}self.{a} = {a.lstrip('_')}" for a in attrs] or [f"{ind}{u}pass"]
@@ -1464,12 +1464,12 @@ class IntelMixin:
             return
         r = self._selection_expr(ed)
         if not r or not r[0]:
-            return self.toast("Selecione uma expressao (em uma linha)")
+            return self.toast("Selecione uma expressão (em uma linha)")
         expr, c = r
         tmpl = analysis.DECL.get(ed.lang.id)
         if not tmpl:
-            return self.toast(f"Extrair variavel nao suportado em {ed.lang.name}")
-        name, ok = QInputDialog.getText(self, "Extrair variavel", f"Nome para  {expr[:60]}", text=analysis.suggest_name(expr))
+            return self.toast(f"Extrair variável não suportado em {ed.lang.name}")
+        name, ok = QInputDialog.getText(self, "Extrair variável", f"Nome para  {expr[:60]}", text=analysis.suggest_name(expr))
         if not ok or not IDENT.fullmatch(name.strip()):
             return
         name = name.strip()
@@ -1480,7 +1480,7 @@ class IntelMixin:
         while stmt_line > 0 and lines[stmt_line - 1].rstrip().endswith(("\\", ",", "(", "+", "&&", "||")):
             stmt_line -= 1
         ind = re.match(r"\s*", lines[stmt_line]).group(0)
-        self.snapshot(ed, "antes de extrair variavel")
+        self.snapshot(ed, "antes de extrair variável")
         doc = ed.document()
         edit = QTextCursor(doc)
         edit.beginEditBlock()
@@ -1488,7 +1488,7 @@ class IntelMixin:
         ins = ed.cursor_at(stmt_line, 0)
         ins.insertText(ind + tmpl.format(n=name, e=expr) + "\n")
         edit.endEditBlock()
-        self.toast(f"variavel '{name}' extraida")
+        self.toast(f"variável '{name}' extraida")
 
     def extract_constant(self):
         ed = self.editor()
@@ -1496,12 +1496,12 @@ class IntelMixin:
             return
         r = self._selection_expr(ed)
         if not r or not r[0]:
-            return self.toast("Selecione um valor (numero, texto...)")
+            return self.toast("Selecione um valor (número, texto...)")
         expr, c = r
         tmpl = analysis.CONST_DECL.get(ed.lang.id)
         if not tmpl:
-            return self.toast(f"Extrair constante nao suportado em {ed.lang.name}")
-        sug = re.sub(r"\W+", "_", analysis.suggest_name(expr)).upper().strip("_") or "VALOR"
+            return self.toast(f"Extrair constante não suportado em {ed.lang.name}")
+        sug = re.sub(r"\W+", "_", analysis.suggest_name(expr)).upper().strip("_") or "Valor"
         name, ok = QInputDialog.getText(self, "Extrair constante", f"Nome da constante para  {expr[:60]}", text=sug)
         if not ok or not IDENT.fullmatch(name.strip()):
             return
@@ -1538,7 +1538,7 @@ class IntelMixin:
             return
         c = ed.textCursor()
         if not c.hasSelection():
-            return self.toast("Selecione as linhas que vao virar metodo / funcao")
+            return self.toast("Selecione as linhas que vão virar método / função")
         lsp = self.lsp_client(ed)
         if lsp and lsp.ready and lsp.has("codeActionProvider") and ed.lang.id != "python":
             lsp.did_change(ed.path, ed.toPlainText(), ed.version)
@@ -1548,11 +1548,11 @@ class IntelMixin:
                     r"method|function|metodo|funcao", a.get("title", ""), re.I)]
                 if ext:
                     return self.run_code_action(ext[0])
-                self.toast("O servidor nao ofereceu 'extrair metodo' para esta selecao")
+                self.toast("O servidor não ofereceu 'extrair método' para esta seleção")
             lsp.code_actions(ed.path, self._cursor_range(ed), [], done, only=["refactor.extract"])
             return
         if ed.lang.id != "python":
-            return self.toast("Extrair metodo: Python pela IDE; outras linguagens pelo servidor de linguagem (LSP)")
+            return self.toast("Extrair método: Python pela IDE; outras linguagens pelo servidor de linguagem (LSP)")
         self._extract_python_method(ed)
 
     def _extract_python_method(self, ed):
@@ -1578,9 +1578,9 @@ class IntelMixin:
         try:
             sel_tree = ast.parse(block)
         except SyntaxError:
-            return self.toast("A selecao precisa ser um conjunto completo de instrucoes")
+            return self.toast("A seleção precisa ser um conjunto completo de instruções")
         if any(isinstance(n, (ast.Return, ast.Yield, ast.YieldFrom)) for n in ast.walk(sel_tree)):
-            return self.toast("A selecao contem return/yield: extracao automatica nao e segura")
+            return self.toast("A seleção contém return/yield: extração automática não é segura")
         stored, loaded = [], []
         for n in ast.walk(sel_tree):
             if isinstance(n, ast.Name):
@@ -1605,7 +1605,7 @@ class IntelMixin:
                 returns.append(nme)
         is_method = bool(func and func.args.args and func.args.args[0].arg in ("self", "cls")
                          and ("self" in loaded or "cls" in loaded))
-        name, ok = QInputDialog.getText(self, "Extrair metodo", f"Parametros: ({', '.join(params) or '—'})   "
+        name, ok = QInputDialog.getText(self, "Extrair método", f"Parâmetros: ({', '.join(params) or '—'})   "
                                         f"retorno: {', '.join(returns) or '—'}\n\nNome:", text="nova_funcao")
         if not ok or not IDENT.fullmatch(name.strip()):
             return
@@ -1621,7 +1621,7 @@ class IntelMixin:
         sel_ind = re.match(r"\s*", sel[0]).group(0)
         call = f"{'self.' if is_method else ''}{name}({', '.join(params)})"
         call_line = f"{sel_ind}{', '.join(returns)} = {call}" if returns else f"{sel_ind}{call}"
-        self.snapshot(ed, "antes de extrair metodo")
+        self.snapshot(ed, "antes de extrair método")
         cur = QTextCursor(ed.document())
         cur.beginEditBlock()
         insert_after = (func.end_lineno - 1) if func else b
@@ -1639,7 +1639,7 @@ class IntelMixin:
         ed = self.editor()
         name, ln, col = self._word(ed)
         if not name:
-            return self.toast("Coloque o cursor no nome da funcao")
+            return self.toast("Coloque o cursor no nome da função")
         c = self.lsp_client(ed)
 
         def with_def(path: Path, dline: int, dcol: int):
@@ -1648,11 +1648,11 @@ class IntelMixin:
             off = _lc_to_offset(text, dline, dcol)
             m = re.compile(rf"\b{re.escape(name)}\s*\(").search(text, max(0, off - len(name) - 2))
             if not m or text.count("\n", off, m.start()) > 1:
-                return self.toast("Definicao da funcao nao encontrada")
+                return self.toast("Definição da função não encontrada")
             open_idx = m.end() - 1
             close = analysis.matching_paren(text, open_idx)
             if close < 0:
-                return self.toast("Parenteses da definicao nao fecham")
+                return self.toast("Parenteses da definição não fecham")
             params = analysis.split_args(text[open_idx + 1:close])
             self._collect_calls(ed, name, path, dline, lambda calls: self._signature_dialog(
                 name, path, open_idx, close, params, calls))
@@ -1763,7 +1763,7 @@ class IntelMixin:
         ed = self.editor()
         name, ln, col = self._word(ed)
         if not name:
-            return self.toast("Coloque o cursor no nome do simbolo (na definicao)")
+            return self.toast("Coloque o cursor no nome do símbolo (na definição)")
         syms = getattr(ed, "_symbols", None) or self.local_symbols(ed)
         target = None
 
@@ -1775,7 +1775,7 @@ class IntelMixin:
                 walk(s.get("children", []))
         walk(syms)
         if not target:
-            return self.toast("Use na linha da definicao (def / class / function...)")
+            return self.toast("Use na linha da definição (def / class / function...)")
         lines = ed.toPlainText().split("\n")
         end = target.get("end", ln)
         if end <= ln:
@@ -1789,10 +1789,10 @@ class IntelMixin:
             hits = [(p, l, c) for p, l, c in hits
                     if not (ed.path and Path(p).resolve() == ed.path.resolve() and start <= l <= end)]
             if hits:
-                dlg = UsagesDialog(self, "Exclusao segura", f"'{name}' ainda e referenciado em {len(hits)} lugar(es) "
-                                   "(codigo, strings, comentarios ou configuracoes). Excluir pode quebrar o sistema.",
+                dlg = UsagesDialog(self, "Exclusão segura", f"'{name}' ainda e referenciado em {len(hits)} lugar(es) "
+                                   "(código, strings, comentários ou configurações). Excluir pode quebrar o sistema.",
                                    [(p, l, c, self._preview(p, l)) for p, l, c in hits], self.root,
-                                   "EXCLUIR MESMO ASSIM")
+                                   "Excluir mesmo assim")
                 if not dlg.exec():
                     return
             self.snapshot(ed, f"antes de excluir {name}")
@@ -1808,7 +1808,7 @@ class IntelMixin:
                 nxt = b.block()
             a.setPosition(b.position(), QTextCursor.KeepAnchor)
             a.removeSelectedText()
-            self.toast(f"'{name}' excluido ({end - start + 1} linha(s)) · historico local tem a copia")
+            self.toast(f"'{name}' excluído ({end - start + 1} linha(s)) · histórico local tem a cópia")
 
         hits = self.text_usages(name)
         c = self.lsp_client(ed)
@@ -1837,13 +1837,13 @@ class IntelMixin:
                 if Path(f).resolve() != p.resolve() and (str(f), l) not in {(str(h[0]), h[1]) for h in hits}:
                     hits.append((f, l, c))
         if hits:
-            dlg = UsagesDialog(self, "Exclusao segura", f"{name} e mencionado em {len(hits)} lugar(es) do projeto "
-                               "(imports, caminhos em strings, comentarios ou configuracoes).",
+            dlg = UsagesDialog(self, "Exclusão segura", f"{name} e mencionado em {len(hits)} lugar(es) do projeto "
+                               "(imports, caminhos em strings, comentários ou configurações).",
                                [(f, l, c, self._preview(f, l)) for f, l, c in hits], self.root,
-                               "MOVER PARA A LIXEIRA MESMO ASSIM")
+                               "Mover para a lixeira mesmo assim")
             if not dlg.exec():
                 return
-        elif QMessageBox.question(self, "Exclusao segura", f"Nenhuma referencia a {name} encontrada.\n"
+        elif QMessageBox.question(self, "Exclusão segura", f"Nenhuma referência a {name} encontrada.\n"
                                   f"Mover para a lixeira?\n{p}") != QMessageBox.Yes:
             return
         self._trash(p)
@@ -1856,9 +1856,9 @@ class IntelMixin:
             pass
         from PySide6.QtCore import QFile
         if not QFile.moveToTrash(str(p)):
-            QMessageBox.warning(self, "Erro", "Nao foi possivel mover para a lixeira.")
+            QMessageBox.warning(self, "Erro", "Não foi possível mover para a lixeira.")
         else:
-            self.toast(f"{p.name} na lixeira · copia no historico local do projeto")
+            self.toast(f"{p.name} na lixeira · cópia no histórico local do projeto")
 
     # ============================================================ depurador
     def start_debug(self):
@@ -1866,7 +1866,7 @@ class IntelMixin:
         if not ed:
             return self.toast("Abra um arquivo Python para depurar")
         if ed.lang.id != "python":
-            return self.toast("O depurador integrado suporta Python nesta versao")
+            return self.toast("O depurador integrado suporta Python nesta versão")
         if ed.document().isModified() or ed.path is None:
             if not self.save_editor(ed):
                 return
@@ -1886,9 +1886,9 @@ class IntelMixin:
         runner = debugger.runner_path(data_dir())
         argv = [debugger.interpreter(self.root), "-u", str(runner), str(ed.path)]
         self.debug_panel.console.clear()
-        self.debug_panel.log(f"■ depurando {ed.path.name}  ·  {argv[0]}\n", "#ff2e40")
+        self.debug_panel.log(f"■ depurando {ed.path.name}  ·  {argv[0]}\n", "#a3a6ff")
         self.debug_panel.set_running(True)
-        self.output.run(argv, ed.path.parent, f"DEPURAR  //  {ed.path.name}",
+        self.output.run(argv, ed.path.parent, f"Depurar: {ed.path.name}",
                         debugger.debug_env(sess.port, root))
         self.show_bottom(self.bottom.indexOf(self.debug_panel))
 
@@ -1908,7 +1908,7 @@ class IntelMixin:
         if not self.debug:
             if cmd.get("cmd") == "continue":
                 return self.start_debug()
-            return self.toast("Nenhuma sessao de depuracao (Shift+F9 inicia)")
+            return self.toast("Nenhuma sessão de depuração (Shift+F9 inicia)")
         if cmd.get("cmd") == "quit":
             self.debug.send(cmd)
             QTimer.singleShot(400, self.stop_debug)
@@ -1923,7 +1923,7 @@ class IntelMixin:
             self.debug.close()
             self.debug.deleteLater()
             self.debug = None
-        if self.output.running() and "DEPURAR" in self.output.toPlainText()[:200]:
+        if self.output.running() and "Depurar" in self.output.toPlainText()[:200]:
             self.output.stop()
         self.clear_debug_marks()
         self.debug_panel.set_running(False, active=False)
@@ -1969,7 +1969,7 @@ class IntelMixin:
 
     def on_debug_exit(self, code: int):
         self.clear_debug_marks()
-        self.debug_panel.log(f"■ sessao encerrada · codigo {code}\n", "#ececf0" if code == 0 else "#ff5d6a")
+        self.debug_panel.log(f"■ sessão encerrada · código {code}\n", "#f1f1f6" if code == 0 else "#ff7a7a")
         self.debug_panel.set_running(False, active=False)
         if self.debug:
             self.debug.deleteLater()
@@ -1977,13 +1977,13 @@ class IntelMixin:
 
     def evaluate_dialog(self):
         if not self.debug or not self.debug.paused:
-            return self.toast("Avaliar expressao funciona com o programa pausado no depurador")
+            return self.toast("Avaliar expressão funciona com o programa pausado no depurador")
         ed = self.editor()
         sel = ed.textCursor().selectedText() if ed else ""
-        t, ok = QInputDialog.getText(self, "Avaliar expressao", "Expressao (no contexto pausado):", text=sel)
+        t, ok = QInputDialog.getText(self, "Avaliar expressão", "Expressão (no contexto pausado):", text=sel)
         if ok and t.strip():
             self.show_bottom(self.bottom.indexOf(self.debug_panel))
-            self.debug_panel.log(f">>> {t}\n", "#ececf0")
+            self.debug_panel.log(f">>> {t}\n", "#f1f1f6")
             self.debug.send({"cmd": "eval", "expr": t})
 
     # ============================================================ profiler
@@ -2002,19 +2002,19 @@ class IntelMixin:
             runner = base / "profile_runner.py"
             runner.write_text(tools.PY_PROFILE_RUNNER, encoding="utf-8")
             argv = [debugger.interpreter(self.root), "-u", str(runner), str(out), str(ed.path)]
-            title = f"PROFILER  //  {ed.path.name}"
+            title = f"Desempenho: {ed.path.name}"
             kind = "python"
         else:
             tmpl = self.settings["run_overrides"].get(ed.lang.id) or ed.lang.run_command()
             if not tmpl:
-                return self.toast(f"Sem comando de execucao para {ed.lang.name}")
+                return self.toast(f"Sem comando de execução para {ed.lang.name}")
             f = ed.path
             cmd = (tmpl.replace("{file}", str(f)).replace("{dir}", str(f.parent)).replace("{stem}", f.stem)
                    .replace("{root}", str(self.root or f.parent)))
             runner = base / "measure_runner.py"
             runner.write_text(tools.GENERIC_RUNNER, encoding="utf-8")
             argv = [sys.executable, str(runner), str(out), cmd]
-            title = f"PROFILER  //  {ed.path.name}"
+            title = f"Desempenho: {ed.path.name}"
             kind = "generic"
 
         def finished(_code):
@@ -2025,7 +2025,7 @@ class IntelMixin:
             try:
                 data = json.loads(out.read_text(encoding="utf-8"))
             except (OSError, ValueError):
-                return self.toast("O profiler nao gerou resultado (veja a SAIDA)")
+                return self.toast("O profiler não gerou resultado (veja a SAIDA)")
             if kind == "python":
                 self.profiler.show_python(data, self.root or ed.path.parent)
             else:
@@ -2039,15 +2039,15 @@ class IntelMixin:
     def run_http(self, ed):
         req, _vars = tools.parse_http(ed.toPlainText(), ed.textCursor().blockNumber())
         if not req:
-            return self.toast("Nenhuma requisicao aqui (formato: GET https://... / cabecalhos / linha vazia / corpo)")
+            return self.toast("Nenhuma requisição aqui (formato: GET https://... / cabeçalhos / linha vazia / corpo)")
         self.show_bottom(1)
         self.output.clear()
-        self.output.append_color(f"■ HTTP  //  {req['method']} {req['url']}\n", "#ff2e40")
+        self.output.append_color(f"HTTP: {req['method']} {req['url']}\n", "#a3a6ff")
         for k, v in req["headers"].items():
-            self.output.append_color(f"{k}: {v}\n", "#55555e")
+            self.output.append_color(f"{k}: {v}\n", "#818298")
         if req.get("body"):
-            self.output.append_color(req["body"][:2000] + "\n", "#55555e")
-        self.output.append_color("\n... enviando\n", "#8c8c96")
+            self.output.append_color(req["body"][:2000] + "\n", "#818298")
+        self.output.append_color("\n... enviando\n", "#a9aabd")
         w = tools.HttpWorker(req, ed.path.parent if ed.path else Path.cwd())
         w.done.connect(self._http_done)
         self._http_worker = w
@@ -2056,12 +2056,12 @@ class IntelMixin:
     def _http_done(self, r: dict):
         o = self.output
         if r.get("error"):
-            o.append_color(f"!! {r['error']}\n", "#ff2e40")
+            o.append_color(f"!! {r['error']}\n", "#ff7a7a")
             return
         st = r["status"]
-        col = "#64c88c" if st < 300 else "#ffb347" if st < 400 else "#ff2e40"
+        col = "#45c48a" if st < 300 else "#ffc46b" if st < 400 else "#ff7a7a"
         o.append_color(f"\nHTTP {st} {r['reason']}   ·   {r['time'] * 1000:.0f} ms   ·   {r['size']} bytes\n", col)
         for k, v in r["headers"].items():
-            o.append_color(f"{k}: ", "#7fd1ff")
-            o.append_color(f"{v}\n", "#8c8c96")
-        o.append_color("\n" + r["body"][:200000] + "\n", "#d8d8de")
+            o.append_color(f"{k}: ", "#a3a6ff")
+            o.append_color(f"{v}\n", "#a9aabd")
+        o.append_color("\n" + r["body"][:200000] + "\n", "#f1f1f6")

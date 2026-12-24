@@ -1,5 +1,5 @@
 """
-ARASAKA DAEMON // historico local (independente do git).
+Código: historico local (independente do git).
 
 A IDE guarda "fotos" de cada arquivo: ao salvar, ao executar, antes de
 recarregar do disco, antes de excluir, antes de refatoracoes e a cada poucos
@@ -111,12 +111,12 @@ class LocalHistory:
 def ago(ts: float) -> str:
     dt = time.time() - ts
     if dt < 60:
-        return "agora ha pouco"
+        return "agora há pouco"
     if dt < 3600:
-        return f"ha {int(dt // 60)} min"
+        return f"há {int(dt // 60)} min"
     if dt < 86400:
-        return f"ha {int(dt // 3600)} h"
-    return f"ha {int(dt // 86400)} dia(s)"
+        return f"há {int(dt // 3600)} h"
+    return f"há {int(dt // 86400)} dia(s)"
 
 
 def unified(a: str, b: str, name_a: str, name_b: str) -> str:
