@@ -218,8 +218,12 @@ class CodeEditor(QPlainTextEdit):
             text = re.sub(r"[ \t]+(?=\n)", "", text)
         if self.settings.get("final_newline", True) and text and not text.endswith("\n"):
             text += "\n"
-        data = text.replace("\n", self.newline).encode(self.encoding if self.encoding != "latin-1" else "latin-1",
-                                                       errors="replace")
+        out = text.replace("\n", self.newline)
+        try:
+            data = out.encode(self.encoding)
+        except (UnicodeEncodeError, LookupError):   # letra que a codificacao antiga nao tem: UTF-8 em vez de virar "?"
+            self.encoding = "utf-8"
+            data = out.encode("utf-8", errors="replace")
         self.path.write_bytes(data)
         self.document().setModified(False)
 
