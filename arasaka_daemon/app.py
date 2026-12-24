@@ -34,6 +34,21 @@ VERSION = "2.0.0"
 ASSETS = Path(__file__).resolve().parent / "assets"
 
 
+def save_text(path: Path, text: str):
+    """Grava ao lado e so entao troca: se o PC desligar no meio, o arquivo antigo continua inteiro."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(text)
+        f.flush()
+        os.fsync(f.fileno())
+    try:
+        os.replace(tmp, path)
+    except PermissionError:              # Windows: outro programa esta lendo o arquivo neste instante
+        path.write_text(text, encoding="utf-8")
+        tmp.unlink(missing_ok=True)
+
+
 def config_dir() -> Path:
     if os.environ.get("ARASAKA_DAEMON_HOME"):
         return Path(os.environ["ARASAKA_DAEMON_HOME"]) / "config"
@@ -93,8 +108,7 @@ class Settings(dict):
             pass
 
     def save(self):
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(json.dumps(self, indent=2, ensure_ascii=False), encoding="utf-8")
+        save_text(self.path, json.dumps(self, indent=2, ensure_ascii=False))
 
 
 def git_branch(root: Path | None) -> str:
